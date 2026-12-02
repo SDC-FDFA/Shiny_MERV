@@ -27,9 +27,9 @@ output$download_report <- downloadHandler(
     df_elect <- elect_data() |>
       left_join(country_tibble, by = "code")
     
-    req(regime_data())
-    df_regime <- regime_data() |>
-      left_join(country_tibble, by = "code")
+    # req(regime_data())
+    # df_regime <- regime_data() |>
+    #   left_join(country_tibble, by = "code")
     
     req(gdp_growth_data())
     df_gdp_growth <- gdp_growth_data() |>

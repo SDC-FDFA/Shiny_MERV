@@ -4,7 +4,7 @@ civil_lib_data_reg <- reactiveVal(NULL)
 stability_data_reg <- reactiveVal(NULL)
 rol_data_reg <- reactiveVal(NULL)
 elect_data_reg <- reactiveVal(NULL)
-regime_data_reg <- reactiveVal(NULL)
+# regime_data_reg <- reactiveVal(NULL)
 gdp_growth_data_reg <- reactiveVal(NULL)
 gni_pc_data_reg <- reactiveVal(NULL)
 hdi_data_reg <- reactiveVal(NULL)
@@ -70,19 +70,19 @@ observeEvent(input$fetch_data_reg, {
     showNotification("Failed to fetch electoral democracy index data.", type = "warning", duration = 5)
   }
   
-  # A_2_Fetch regime type data
-  showNotification("Fetching regime type data...", type = "message", duration = NULL, id = "fetch_regime")
-  
-  regime_df <- get_owid_regime_data(countries, years)
-  
-  if (!is.null(regime_df) && nrow(regime_df) > 0) {
-    regime_data_reg(regime_df)
-    removeNotification(id = "fetch_regime")
-    showNotification("Regime type data fetched successfully!", type = "message", duration = 2)
-  } else {
-    removeNotification(id = "fetch_regime")
-    showNotification("Failed to fetch regime type data.", type = "warning", duration = 5)
-  }
+  # # A_2_Fetch regime type data
+  # showNotification("Fetching regime type data...", type = "message", duration = NULL, id = "fetch_regime")
+  # 
+  # regime_df <- get_owid_regime_data(countries, years)
+  # 
+  # if (!is.null(regime_df) && nrow(regime_df) > 0) {
+  #   regime_data_reg(regime_df)
+  #   removeNotification(id = "fetch_regime")
+  #   showNotification("Regime type data fetched successfully!", type = "message", duration = 2)
+  # } else {
+  #   removeNotification(id = "fetch_regime")
+  #   showNotification("Failed to fetch regime type data.", type = "warning", duration = 5)
+  # }
   
   
   # A_3_Fetch civil liberties data
