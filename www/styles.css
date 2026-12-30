@@ -1,107 +1,427 @@
-/* Title */
-  .navbar-brand {
-    font-size: 1.5rem !important;
-    font-weight: 700 !important;
-  }
-  
-  .navbar {
-      min-height: 60px !important;
-      padding-top: 0.1rem !important;
-      padding-bottom: 0.1rem !important;
-    }
+/*========================================*\
+  CSS CUSTOM PROPERTIES (Swiss Design System)
+\*========================================*/
+:root {
+  /* Teal-600 — dark, used for web interface */
+  --color-primary-50: #e8f3f2;
+  --color-primary-100: #c4dad9;
+  --color-primary-200: #a0bfb7;
+  --color-primary-300: #7ca098;
+  --color-primary-400: #5e8580;
+  --color-primary-500: #0d8b96;
+  --color-primary-600: #0a6f76;
+  --color-primary-700: #0a6f76;
+  --color-primary-800: #075359;
+  --color-primary-900: #04373d;
 
-/* Font */
+  /* Teal-500 — bright, used for chart line highlights */
+  --color-chart-line: #14afb8;
+  /* Secondary grays from Swiss CD Bund */
+  --color-secondary-50: #f0f4f7;
+  --color-secondary-100: #dfe4e9;
+  --color-secondary-200: #acb4bd;
+  --color-secondary-300: #828e9a;
+  --color-secondary-400: #596978;
+  --color-secondary-500: #46596b;
+  --color-secondary-600: #2f4356;
+  --color-secondary-700: #263645;
+  --color-secondary-800: #1c2834;
+  --color-secondary-900: #131b22;
+
+  /* Text colors from Swiss CD Bund */
+  --color-text-900: #131b22;
+  --color-text-800: #2f4356;
+  --color-text-700: #46596b;
+  --color-text-600: #596978;
+  --color-text-500: #828e9a;
+  --color-text-400: #acb4bd;
+  --color-text-300: #dfe4e9;
+  --color-text-200: #f0f4f7;
+  --color-text-100: #ffffff;
+  --color-text-50: #fafbfc;
+
+  /* Swiss spacing scale */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  /* Swiss typography */
+  --font-family-sans: "Arial", "Helvetica Neue", Arial, sans-serif;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-loose: 1.75;
+}
+
+/*========================================*\
+  TOP HEADER - Swiss CD Bund top-header
+\*========================================*/
+.cd-top-header {
+  background-color: #ffffff;
+  border-bottom: 2px solid var(--color-primary-500);
+  padding: var(--spacing-md) 0;
+}
+
+.cd-top-header__container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.cd-top-header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.cd-top-header__logo-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-900);
+  letter-spacing: -0.02em;
+}
+
+.cd-top-header__name {
+  font-size: 0.875rem;
+  color: var(--color-secondary-400);
+  font-weight: 400;
+}
+
+/*========================================*\
+  TYPOGRAPHY - Swiss CD Bund standard
+\*========================================*/
+html {
+  word-spacing: 0.0625em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-family-sans);
+  background-color: #ffffff;
+  font-size: 1rem;
+  line-height: var(--leading-normal);
+  color: var(--color-text-800);
 }
 
 small {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-family-sans);
   font-size: 0.6rem;
 }
 
-/* Section headers */
-h3 {
-    margin-top: 0.2rem;
-    margin-bottom: 0.2rem;
-    font-size: 1.2rem;
-    color: #333;
-  }
-
-h4 {
-  font-size: 1rem;
-  margin-bottom: 0.2rem;
-  margin-top: 0.2rem;
-  color: #555;
+/* Heading hierarchy per Swiss CD Bund typography.postcss */
+h1, .h1 {
+  @apply text-3xl xl:text-4xl font-bold mb-4;
+  margin-top: var(--spacing-lg) !important;
+  margin-bottom: var(--spacing-md) !important;
+  line-height: var(--leading-tight);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: var(--color-text-900);
 }
 
+h2, .h2 {
+  margin-top: var(--spacing-lg) !important;
+  margin-bottom: var(--spacing-md) !important;
+  line-height: var(--leading-tight);
+  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+  font-weight: bold;
+  color: var(--color-text-900);
+}
+
+h3 {
+  margin-top: var(--spacing-lg) !important;
+  margin-bottom: var(--spacing-md) !important;
+  line-height: var(--leading-tight);
+  font-size: clamp(1.1rem, 2vw, 1.25rem);
+  font-weight: bold;
+  color: var(--color-text-900);
+}
+
+h4 {
+  margin-top: var(--spacing-lg) !important;
+  margin-bottom: var(--spacing-md) !important;
+  line-height: var(--leading-tight);
+  font-size: clamp(1rem, 1.75vw, 1.125rem);
+  font-weight: bold;
+  color: var(--color-text-800);
+}
+
+.legend {
+  font-size: 0.625rem;
+  color: var(--color-text-500);
+  padding-top: 0.25rem;
+}
+
+figcaption {
+  @apply legend;
+}
+
+/* Links per Swiss CD Bund link.postcss */
+a {
+  color: var(--color-primary-600) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--color-primary-700) !important;
+}
+
+/*========================================*\
+  SEPARATOR / HR - Swiss CD Bund standard
+\*========================================*/
 hr {
-    margin-top: 0rem;
-    margin-bottom: 0rem;
-    color: #333;
-  }
-  
-  
-/* Input labels ("Main Country:", "Comparison Countries:", "Years:") */
+  margin-top: 0rem;
+  margin-bottom: 0rem;
+  border-color: var(--color-secondary-100);
+}
+
+/*========================================*\
+  SIDEBAR INPUTS
+\*========================================*/
 .sidebar .control-label {
   font-size: 0.8rem;
   font-weight: 600;
+  color: var(--color-text-800);
 }
 
-/* selectInput and checkboxGroupInput option text */
 .sidebar .selectize-input,
 .sidebar .checkbox label,
 .sidebar select {
   font-size: 0.8rem;
 }
 
-/* checkboxGroupInput inline items (your Years row) */
 .sidebar .shiny-input-checkboxgroup label {
   font-size: 0.8rem;
 }
 
-/* Action button */
-.sidebar .btn {
-  font-size: 0.85rem;
+/*========================================*\
+  ACTION BUTTONS - Swiss btn.postcss spec
+  All buttons (actionButton, downloadButton) styled uniformly
+\*========================================*/
+
+/* Action button (.btn-default from Shiny actionButton) */
+.sidebar a.btn,
+.sidebar button.btn,
+.shiny-downloadLink {
+  background-color: var(--color-secondary-500) !important;
+  border-color: var(--color-secondary-500) !important;
+  color: #ffffff !important;
+  font-weight: bold !important;
+  border-radius: 2px !important;
+  font-size: 0.85rem !important;
 }
-/* Card headers */
-  .card-header {
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
+
+.sidebar a.btn:hover,
+.sidebar button.btn:hover,
+.shiny-downloadLink:hover {
+  background-color: var(--color-secondary-600) !important;
+  border-color: var(--color-secondary-600) !important;
+  color: #ffffff !important;
+}
+
+/* outline variant */
+.btn-outline {
+  color: var(--color-primary-600) !important;
+  border-color: var(--color-primary-600) !important;
+  border-radius: 2px !important;
+  font-weight: normal;
+}
+
+.btn-outline:hover {
+  color: var(--color-primary-700) !important;
+  border-color: var(--color-primary-700) !important;
+  background-color: var(--color-primary-50);
+}
+
+/* Ensure download button is treated as a button not a link */
+.shiny-downloadLink {
+  text-decoration: none !important;
+  display: inline-block !important;
+  padding: 0.375rem 0.75rem !important;
+}
+
+/*========================================*\
+  CARD - Swiss card.postcss spec (flat minimal)
+\*========================================*/
+.card {
+  background-color: #ffffff;
+}
+
+.card-header {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text-800);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-secondary-100);
+}
 
 /* Plot containers */
-  .shiny-plot-output, 
+.shiny-plot-output, 
 .shiny-giraffe-output { 
   min-width: 400px; 
 }
 
+/* Make girafe SVG charts responsive */
+.giraffe-widget div.svg-container {
+  width: 100% !important;
+}
+
+.giraffe-widget svg {
+  max-width: 100%;
+  height: auto !important;
+}
+
+/* Remove fixed-height constraints for modern look */
+.shiny-plot-output {
+  min-height: 250px !important;
+  overflow: visible !important;
+}
+
+/* Card wrapper - Swiss flat minimal approach */
 .plot-card {
   background: white;
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  margin-bottom: 1rem;
+  border: 1px solid var(--color-secondary-100);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  margin-bottom: var(--spacing-lg);
+  overflow: visible;
 }
 
-.plot-card-header {
-  padding: 0.75rem 1rem;
-  background-color: #519796;
-  color: white;
-  border-radius: 6px 6px 0 0;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.plot-card-body {
-  padding: 1rem;
-}
-
+/* Section header with highlight pattern - Swiss card--highlight spec */
 .section-header {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #2c3e50;
-  border-left: 4px solid #519796;
+  color: var(--color-text-900);
+  border-left: 4px solid var(--color-primary-500);
   padding-left: 0.75rem;
-  margin: 1.5rem 0 1rem 0;
+  margin: var(--spacing-xl) 0 var(--spacing-md) 0;
+}
+
+/* Plot card header - left accent bar style */
+.plot-card-header {
+  padding: 0.625rem 1rem;
+  background-color: var(--color-text-50);
+  color: var(--color-text-800);
+  border-radius: 8px 8px 0 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-left: 4px solid var(--color-primary-500);
+  border-bottom: 1px solid var(--color-secondary-100);
+}
+
+/* Plot card body */
+.plot-card-body {
+  padding: 1rem;
+  background-color: #ffffff;
+  border-radius: 0 0 8px 8px;
+}
+
+/*========================================*\
+  NAVBAR - Swiss aligned styling
+\*========================================*/
+.navbar {
+  min-height: 40px !important;
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+
+.navbar-brand {
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  color: var(--color-text-900) !important;
+}
+
+/* Nav panel tabs - flat Swiss style, underline accent */
+.nav-tabs .nav-link {
+  border-radius: 0 !important;
+  padding: 0.5rem 1rem;
+  color: var(--color-secondary-400);
+  font-weight: 500;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-tabs .nav-link:hover {
+  color: var(--color-primary-600);
+  border-color: transparent !important;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--color-primary-600);
+  border-bottom-color: var(--color-primary-500) !important;
+  font-weight: bold;
+  background-color: #ffffff !important;
+}
+
+/*========================================*\
+  CONTAINER - Swiss grid container
+\*========================================*/
+.container-fluid {
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/*========================================*\
+  RESPONSIVE/ACCESSIBILITY
+\*========================================*/
+@media (max-width: 768px) {
+  .cd-top-header__container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .plot-card {
+    margin-bottom: var(--spacing-md);
+  }
+}
+
+/*========================================*
+  SHINYCHAT CHAT COPY BUTTON
+\*========================================*/
+.shiny-chat-message,
+.shiny-chat-user-message {
+  position: relative;
+}
+
+.chat-copy-btn {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 6px;
+  background-color: var(--bs-body-bg, #fff);
+  color: var(--bs-secondary-color, #6c757d);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.shiny-chat-message:hover > .chat-copy-btn,
+.shiny-chat-user-message:hover > .chat-copy-btn,
+.chat-copy-btn:focus,
+.chat-copy-btn--done {
+  display: inline-flex;
+}
+
+.chat-copy-btn:hover {
+  color: var(--bs-primary, #0d6efd);
+  border-color: var(--bs-primary, #0d6efd);
+}
+
+.chat-copy-btn--done {
+  color: var(--bs-success, #198754);
+  border-color: var(--bs-success, #198754);
 }

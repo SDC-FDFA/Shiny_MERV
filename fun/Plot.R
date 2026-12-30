@@ -4,7 +4,7 @@ draw_plot <- function(x, main_c, nyears, full_title, full_caption) {
     x <- x |>
       mutate(
         linewidth  = if_else(code == main_c, 1.2, 0.4),
-        line_color = if_else(code == main_c, "#519796", "#cec8c8"),
+        line_color = if_else(code == main_c, "#14afb8", "#cec8c8"),
         line_alpha = if_else(code == main_c, 1, 0.6),
         value = round(value, digits = 2)
       )
@@ -82,11 +82,12 @@ draw_plot_girafe <- function(x, main_c, nyears, full_title, full_caption) {
   x <- x |>
     mutate(
       linewidth  = if_else(code == main_c, 1.2, 0.4),
-      line_color = if_else(code == main_c, "#519796", "#cec8c8"),
+      line_color = if_else(code == main_c, "#14afb8", "#cec8c8"),
       line_alpha = if_else(code == main_c, 1, 0.6),
       value      = round(value, digits = 2),
       # Build the tooltip string per row
-      tooltip    = paste0("<b>", country, "</b><br>Year: ", year, "<br>Value: ", value)
+      tooltip    = paste0("<b>", country, "</b><br>Year: ", year, "<br>Value: ", value),
+      dot_alpha  = if_else(code == main_c, 1, 0.5)
     )
   
   country_name <- x |>
@@ -106,10 +107,10 @@ draw_plot_girafe <- function(x, main_c, nyears, full_title, full_caption) {
       aes(
         tooltip = paste0("<b>", country, "</b><br>Year: ", year, "<br>Value: ", value),
         data_id = country,      # same data_id links hover state to the line
-        color   = line_color
+        color   = line_color,
+        alpha   = dot_alpha
       ),
       size  = 2,    # small but hittable
-      alpha = 0     # invisible — only the tooltip matters
     ) +
     scale_color_identity() +
     scale_size_identity() +
@@ -135,7 +136,7 @@ draw_plot_girafe <- function(x, main_c, nyears, full_title, full_caption) {
         tooltip = paste0("<b>", country, "</b><br>Value: ", value),
         data_id = country
       ),
-      color    = "#519796",
+      color    = "#14afb8",
       fontface = "bold",
       size     = 9 / ggplot2::.pt,
       hjust    = 0,
@@ -161,28 +162,30 @@ draw_plot_girafe <- function(x, main_c, nyears, full_title, full_caption) {
     theme(
       panel.background   = element_rect(fill = "white"),
       panel.grid.major.x = element_blank(),
+      panel.grid.minor.x = element_blank(),
+      panel.grid.major.y = element_line(color = "#f0f0f0", linewidth = 0.3),
+      panel.grid.minor.y = element_blank(),
       axis.ticks         = element_blank(),
       strip.background   = element_rect(colour = "white", fill = "white"),
-      axis.text.x        = element_text(size = 8, family = "arial"),
-      axis.text.y        = element_text(size = 8, family = "arial"),
-      axis.line.x        = element_line(colour = "black"),
-      axis.line.y        = element_line(colour = "black"),
+      axis.text.x        = element_text(size = 9, family = "arial"),
+      axis.text.y        = element_text(size = 9, family = "arial"),
+      axis.line.x        = element_blank(),
+      axis.line.y        = element_blank(),
       axis.title.x       = element_blank(),
       axis.title.y       = element_blank(),
-      text               = element_text(size = 8, family = "arial"),
+      text               = element_text(size = 9, family = "arial"),
       strip.text         = element_text(size = 10, face = "bold"),
       title              = element_text(size = 9, family = "arial", face = "bold"),
       plot.caption       = element_text(
-        size = 7, family = "arial", face = "plain", color = "#888888",
-        margin = margin(t = 0, r = 0, b = 0, l = 0)
+        size = 8, family = "arial", face = "plain", color = "#888888",
+        margin = margin(t = 4, r = 0, b = 0, l = 0)
       ),
       legend.position    = "none",
       legend.title       = element_blank(),
       legend.box         = element_blank(),
-      panel.grid.major.y = element_line(color = "#f0f0f0", linewidth = 0.3),
-      plot.title         = element_text(size = 10, face = "bold"),
-      plot.subtitle      = element_text(size = 8, color = "#555555"),
-      plot.margin        = margin(5, 30, 0, 10)
+      plot.title         = element_text(size = 11, face = "bold"),
+      plot.subtitle      = element_text(size = 8.5, color = "#666666"),
+      plot.margin        = margin(8, 30, 4, 10)
     )
   
   # Wrap in girafe for Shiny
@@ -194,8 +197,9 @@ draw_plot_girafe <- function(x, main_c, nyears, full_title, full_caption) {
       opts_hover(css = "stroke-width: 2.5; opacity: 1;"),
       opts_hover_inv(css = "opacity: 0.15;"),   # dim non-hovered lines
       opts_tooltip(
-        css = "background:#fff; border:1px solid #ccc; padding:6px 10px;
-               border-radius:4px; font-family:arial; font-size:12px;",
+        css = "background:#fff; border:1px solid #e5e7eb; padding:8px 12px;
+               border-radius:6px; font-family:arial; font-size:12px;
+               box-shadow:0 2px 8px rgba(0,0,0,0.08);",
         use_fill = TRUE
       ),
       opts_sizing(rescale = TRUE)
@@ -206,19 +210,23 @@ draw_plot_girafe <- function(x, main_c, nyears, full_title, full_caption) {
 draw_plot_girafe_reg <- function(x, nyears, full_title, full_caption) {
   
   countries <- unique(x$country)
-  palette   <- setNames(
-    brewer.pal(max(3, length(countries)), "Set2")[seq_along(countries)],
-    countries
-  )
+  n_countries <- length(countries)
+  
+  # Swiss Design System aligned categorical palette - cycles through colors for more than 8 countries
+  cd_palette <- c("#fa9da1", "#3b82f6", "#10b981", "#14afb8",
+                  "#f59e0b", "#6366f1", "#ec4899", "#f97316")
+  
+  palette <- setNames(cd_palette[((seq_len(n_countries) - 1) %% length(cd_palette)) + 1], countries)
   
   x <- x |>
     mutate(
       linewidth  = 0.8,
       line_color = palette[country],
       line_alpha = 0.7,
-      value      = round(value, digits = 2)
+      value      = round(value, digits = 2),
+      dot_alpha  = 0.6
     )
-  
+
   p <- ggplot(x, aes(x = year, y = value, group = country)) +
     geom_line_interactive(
       aes(
@@ -232,10 +240,10 @@ draw_plot_girafe_reg <- function(x, nyears, full_title, full_caption) {
       aes(
         tooltip = paste0("<b>", country, "</b><br>Year: ", year, "<br>Value: ", value),
         data_id = country,      # same data_id links hover state to the line
-        color   = line_color
+        color   = line_color,
+        alpha   = dot_alpha
       ),
       size  = 2,    # small but hittable
-      alpha = 0     # invisible — only the tooltip matters
     ) +
     scale_color_identity() +
     scale_size_identity() +
@@ -274,28 +282,30 @@ draw_plot_girafe_reg <- function(x, nyears, full_title, full_caption) {
     theme(
       panel.background   = element_rect(fill = "white"),
       panel.grid.major.x = element_blank(),
+      panel.grid.minor.x = element_blank(),
+      panel.grid.major.y = element_line(color = "#f0f0f0", linewidth = 0.3),
+      panel.grid.minor.y = element_blank(),
       axis.ticks         = element_blank(),
       strip.background   = element_rect(colour = "white", fill = "white"),
-      axis.text.x        = element_text(size = 8, family = "arial"),
-      axis.text.y        = element_text(size = 8, family = "arial"),
-      axis.line.x        = element_line(colour = "black"),
-      axis.line.y        = element_line(colour = "black"),
+      axis.text.x        = element_text(size = 9, family = "arial"),
+      axis.text.y        = element_text(size = 9, family = "arial"),
+      axis.line.x        = element_blank(),
+      axis.line.y        = element_blank(),
       axis.title.x       = element_blank(),
       axis.title.y       = element_blank(),
-      text               = element_text(size = 8, family = "arial"),
+      text               = element_text(size = 9, family = "arial"),
       strip.text         = element_text(size = 10, face = "bold"),
       title              = element_text(size = 9, family = "arial", face = "bold"),
       plot.caption       = element_text(
-        size = 7, family = "arial", face = "plain", color = "#888888",
-        margin = margin(t = 0, r = 0, b = 0, l = 0)
+        size = 8, family = "arial", face = "plain", color = "#888888",
+        margin = margin(t = 4, r = 0, b = 0, l = 0)
       ),
       legend.position    = "none",
       legend.title       = element_blank(),
       legend.box         = element_blank(),
-      panel.grid.major.y = element_line(color = "#f0f0f0", linewidth = 0.3),
-      plot.title         = element_text(size = 10, face = "bold"),
-      plot.subtitle      = element_text(size = 8, color = "#555555"),
-      plot.margin        = margin(5, 30, 0, 10)
+      plot.title         = element_text(size = 11, face = "bold"),
+      plot.subtitle      = element_text(size = 8.5, color = "#666666"),
+      plot.margin        = margin(8, 30, 4, 10)
     )
   
   # Wrap in girafe for Shiny
@@ -307,8 +317,9 @@ draw_plot_girafe_reg <- function(x, nyears, full_title, full_caption) {
       opts_hover(css = "stroke-width: 2.5; opacity: 1;"),
       opts_hover_inv(css = "opacity: 0.15;"),   # dim non-hovered lines
       opts_tooltip(
-        css = "background:#fff; border:1px solid #ccc; padding:6px 10px;
-               border-radius:4px; font-family:arial; font-size:12px;",
+        css = "background:#fff; border:1px solid #e5e7eb; padding:8px 12px;
+               border-radius:6px; font-family:arial; font-size:12px;
+               box-shadow:0 2px 8px rgba(0,0,0,0.08);",
         use_fill = TRUE
       ),
       opts_sizing(rescale = TRUE)

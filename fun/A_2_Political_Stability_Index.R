@@ -8,16 +8,7 @@ get_wb_stability_data <- function(countries, years) {
   # years <- c(2018, 2020, 2022)
   # Build and execute the request
   
-  req_wb <- request(paste0(wb_base_url, wb_endpoint)) |>
-    req_url_query(
-      DATABASE_ID = "WB_WGI",
-      INDICATOR = "GOV_WGI_PV",
-      REF_AREA = countries,
-      #   TIME_PERIOD = years,
-      .multi = "comma"
-    ) |>
-    req_error(is_error = \(resp) FALSE) |>
-    req_perform()
+  records <- data360_get_all("WB_WGI", "GOV_WGI_PV", countries)
   
   # response_data <- req_wb |>
   #   resp_body_json()
@@ -28,10 +19,8 @@ get_wb_stability_data <- function(countries, years) {
   # data_values
   
   
-  if (resp_status(req_wb) == 200) {
-    response_data <- req_wb |>
-      resp_body_json()
-    data_values <- response_data$value |>
+  if (!is.null(records)) {
+    data_values <- records |>
       bind_rows() |>
       filter(COMP_BREAKDOWN_1 == "WGI_SC") |> 
       filter(TIME_PERIOD %in% years) |>
@@ -56,5 +45,5 @@ get_wb_stability_data <- function(countries, years) {
 stability_label = c("Very Low", "Low", "Moderate", "High")
 stability_min   = c(0,      25,         50,      75)
 stability_max   = c(25,     50,         75,      100)
-stability_color = c("#823a53", "#ef7d00", "#60b3b1", "#519795")
+stability_color = c("#823a53", "#ef7d00", "#60b3b1", "#0d8b96")
 

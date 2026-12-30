@@ -1,28 +1,3 @@
-wb_base_url <- "https://data360api.worldbank.org"
-wb_endpoint <- "/data360/data"
-
-countries <- c("AFG", "IRN")
-years <- c(2018, 2020, 2022)
-# Build and execute the request
-
-req_wb <- request(paste0(wb_base_url, wb_endpoint)) |>
-  req_url_query(
-    DATABASE_ID = "WB_WDI",
-    INDICATOR = "WB_WDI_IC_BRE_DR_OS",
-    REF_AREA = countries,
-    #   TIME_PERIOD = years,
-    .multi = "comma"
-  ) |>
-  req_error(is_error = \(resp) FALSE) |>
-  req_perform()
-
-response_data <- req_wb |>
-  resp_body_json()
-data_values <- response_data$value |>
-  bind_rows()
-
-data_values <- data.frame(value = 0,   code = countries[1],  year = years[1])
-
 ## C_4_B-Ready Commercial Dispute Resolution
 get_wb_c_4_bready_resolution <- function(countries, years) {
   wb_base_url <- "https://data360api.worldbank.org"
@@ -32,16 +7,7 @@ get_wb_c_4_bready_resolution <- function(countries, years) {
   # years <- c(2018, 2020, 2022)
   # Build and execute the request
   
-  req_wb <- request(paste0(wb_base_url, wb_endpoint)) |>
-    req_url_query(
-      DATABASE_ID = "WB_WDI",
-      INDICATOR = "WB_WDI_IC_BRE_DR_OS",
-      REF_AREA = countries,
-      #   TIME_PERIOD = years,
-      .multi = "comma"
-    ) |>
-    req_error(is_error = \(resp) FALSE) |>
-    req_perform()
+  records <- data360_get_all("WB_WDI", "WB_WDI_IC_BRE_DR_OS", countries)
   
   # response_data <- req_wb |>
   #   resp_body_json()
@@ -52,10 +18,8 @@ get_wb_c_4_bready_resolution <- function(countries, years) {
   # data_values
   
   
-  if (resp_status(req_wb) == 200) {
-    response_data <- req_wb |>
-      resp_body_json()
-    data_values <- response_data$value |>
+  if (!is.null(records)) {
+    data_values <- records |>
       bind_rows() 
     
     if (nrow(data_values) == 0) {
@@ -85,4 +49,4 @@ get_wb_c_4_bready_resolution <- function(countries, years) {
 bready_label = c("Very Weak", "Weak", "Moderate", "Strong", "Very Strong")
 bready_min   = c(0,      35,         50,      65,      80)
 bready_max   = c(35,     50,         65,      80,      100)
-bready_color = c("#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#519795")
+bready_color = c("#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#0d8b96")

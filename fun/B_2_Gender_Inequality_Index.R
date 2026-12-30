@@ -15,4 +15,4 @@ get_owid_b_2_gender_ineq_data <- function(countries, years) {
 gii_label = c("Very Low", "Low", "Medium", "High", "Very High")
 gii_min   = c(0,      0.09,         0.27,      0.45,      0.72)
 gii_max   = c(0.09,     0.27,         0.45,      0.72,      1)
-gii_color = c( "#519795", "#60b3b1", "#f2a758", "#ef7d00","#823a53")
+gii_color = c( "#0d8b96", "#60b3b1", "#f2a758", "#ef7d00","#823a53")

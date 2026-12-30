@@ -8,16 +8,7 @@ get_wb_c_1_risk_index <- function(countries, years) {
   # years <- c(2018, 2020, 2022)
   # Build and execute the request
   
-  req_wb <- request(paste0(wb_base_url, wb_endpoint)) |>
-    req_url_query(
-      DATABASE_ID = "DRMKC_INFORM",
-      INDICATOR = "INFORM_OVRL",
-      REF_AREA = countries,
-      #   TIME_PERIOD = years,
-      .multi = "comma"
-    ) |>
-    req_error(is_error = \(resp) FALSE) |>
-    req_perform()
+  records <- data360_get_all("DRMKC_INFORM", "INFORM_OVRL", countries)
   
   # response_data <- req_wb |>
   #   resp_body_json()
@@ -28,10 +19,8 @@ get_wb_c_1_risk_index <- function(countries, years) {
   # data_values
   
   
-  if (resp_status(req_wb) == 200) {
-    response_data <- req_wb |>
-      resp_body_json()
-    data_values <- response_data$value |>
+  if (!is.null(records)) {
+    data_values <- records |>
       bind_rows() |>
       filter(TIME_PERIOD %in% years) |>
       select(OBS_VALUE, REF_AREA, TIME_PERIOD) |>
@@ -53,6 +42,6 @@ get_wb_c_1_risk_index <- function(countries, years) {
 risk_index_label = c("Very Low", "Low", "Medium", "High", "Very High")
 risk_index_min   = c(0,      2.3,         3.5,      5.3,      6.9)
 risk_index_max   = c(2.3,     3.5,         5.3,      6.9,      10)
-risk_index_color = c("#519795" , "#60b3b1", "#f2a758", "#ef7d00", "#823a53")
+risk_index_color = c("#0d8b96" , "#60b3b1", "#f2a758", "#ef7d00", "#823a53")
 
 

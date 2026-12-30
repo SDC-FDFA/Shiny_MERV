@@ -2,11 +2,39 @@ get_country_name <- reactive({
   names(country_list)[country_list == input$main_country]
 })
 
+# Helper: create an "empty state" chart when data is NULL/missing.
+# Before any fetch, show a blank plot; after a fetch, show the
+# "No data available" message so users know data was fetched but missing.
+empty_girafe_chart <- function(title) {
+  p <- ggplot() +
+    coord_fixed(ratio = 1/3) +
+    theme_void() +
+    theme(plot.margin = margin(20, 20, 20, 20))
+
+  if (fetched_ic()) {
+    p <- p +
+      annotate("text", x = 0.5, y = 0.5,
+               label = paste0("No data available for ", title),
+               size = 6, family = "arial")
+  }
+  
+  girafe(
+    ggobj = p,
+    width_svg = 9,
+    height_svg = 3,
+    options = list(opts_sizing(rescale = TRUE))
+  )
+}
+
 # A_1_Fragile States Index Plot
 output$fsi_plot <- renderGirafe({
-  req(fsi_data())
+  df_fsi <- fsi_data()
   
-  df_fsi <- fsi_data() |>
+  if (is.null(df_fsi) || nrow(df_fsi) == 0) {
+    return(empty_girafe_chart("Fragile States Index"))
+  }
+  
+  df_fsi <- df_fsi |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_fsi$year))
@@ -22,9 +50,13 @@ output$fsi_plot <- renderGirafe({
 
 # A_2_Political Stability Plot
 output$stability_plot <- renderGirafe({
-  req(stability_data())
+  df_stability <- stability_data()
   
-  df_stability <- stability_data() |>
+  if (is.null(df_stability) || nrow(df_stability) == 0) {
+    return(empty_girafe_chart("Political Stability Index"))
+  }
+  
+  df_stability <- df_stability |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_stability$year))
@@ -40,9 +72,13 @@ output$stability_plot <- renderGirafe({
 
 # A_2_Elect. Democracy Plot
 output$elect_plot <- renderGirafe({
-  req(elect_data())
+  df_elect <- elect_data()
   
-  df_elect <- elect_data() |>
+  if (is.null(df_elect) || nrow(df_elect) == 0) {
+    return(empty_girafe_chart("Electoral Democracy Index"))
+  }
+  
+  df_elect <- df_elect |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_elect$year))
@@ -76,9 +112,13 @@ output$elect_plot <- renderGirafe({
 
 # A_3_Civil Liberties Plot
 output$civil_lib_plot <- renderGirafe({
-  req(civil_lib_data())
+  df <- civil_lib_data()
   
-  df <- civil_lib_data() |>
+  if (is.null(df) || nrow(df) == 0) {
+    return(empty_girafe_chart("Political civil liberties index"))
+  }
+  
+  df <- df |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df$year))
@@ -93,9 +133,13 @@ output$civil_lib_plot <- renderGirafe({
 
 # A_4_Rule of law  Plot
 output$rol_plot <- renderGirafe({
-  req(rol_data())
+  df_rol <- rol_data()
   
-  df_rol <- rol_data() |>
+  if (is.null(df_rol) || nrow(df_rol) == 0) {
+    return(empty_girafe_chart("Rule of Law Index"))
+  }
+  
+  df_rol <- df_rol |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_rol$year))
@@ -109,9 +153,13 @@ output$rol_plot <- renderGirafe({
 
 # B_1_GDP growth Plot
 output$gdp_growth_plot <- renderGirafe({
-  req(gdp_growth_data())
+  df_gdp_growth <- gdp_growth_data()
   
-  df_gdp_growth <- gdp_growth_data() |>
+  if (is.null(df_gdp_growth) || nrow(df_gdp_growth) == 0) {
+    return(empty_girafe_chart("GDP Growth (% change)"))
+  }
+  
+  df_gdp_growth <- df_gdp_growth |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_gdp_growth$year))
@@ -143,10 +191,13 @@ output$gdp_growth_plot <- renderGirafe({
 
 # B_2_HDI Plot
 output$hdi_plot <- renderGirafe({
+  df_hdi <- hdi_data()
   
-  req(hdi_data())
+  if (is.null(df_hdi) || nrow(df_hdi) == 0) {
+    return(empty_girafe_chart("Human Development Index (HDI)"))
+  }
   
-  df_hdi <- hdi_data() |>
+  df_hdi <- df_hdi |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_hdi$year))
@@ -160,10 +211,13 @@ output$hdi_plot <- renderGirafe({
 
 # B_2_GII Plot
 output$gii_plot <- renderGirafe({
+  df_gii <- gii_data()
   
-  req(gii_data())
+  if (is.null(df_gii) || nrow(df_gii) == 0) {
+    return(empty_girafe_chart("Gender Inequality Index"))
+  }
   
-  df_gii <- gii_data() |>
+  df_gii <- df_gii |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_gii$year))
@@ -177,9 +231,13 @@ output$gii_plot <- renderGirafe({
 
 # B_3_Climate Change Plot
 output$climate_change_plot <- renderGirafe({
-  req(climate_change_data())
+  df_climate_change <- climate_change_data()
   
-  df_climate_change <- climate_change_data() |>
+  if (is.null(df_climate_change) || nrow(df_climate_change) == 0) {
+    return(empty_girafe_chart("Climate Change Risk Index"))
+  }
+  
+  df_climate_change <- df_climate_change |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_climate_change$year))
@@ -193,9 +251,13 @@ output$climate_change_plot <- renderGirafe({
 
 # C_1_Risk Index Plot
 output$risk_index_plot <- renderGirafe({
-  req(risk_index_data())
+  df_risk_index <- risk_index_data()
   
-  df_risk_index <- risk_index_data() |>
+  if (is.null(df_risk_index) || nrow(df_risk_index) == 0) {
+    return(empty_girafe_chart("Risk Index"))
+  }
+  
+  df_risk_index <- df_risk_index |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_risk_index$year))
@@ -209,9 +271,13 @@ output$risk_index_plot <- renderGirafe({
 
 # C_2_Corruption perceptions Plot
 output$cpi_plot <- renderGirafe({
-  req(cpi_data())
+  df_cpi <- cpi_data()
   
-  df_cpi <- cpi_data() |>
+  if (is.null(df_cpi) || nrow(df_cpi) == 0) {
+    return(empty_girafe_chart("Corruption Perceptions Index"))
+  }
+  
+  df_cpi <- df_cpi |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_cpi$year))
@@ -225,9 +291,13 @@ output$cpi_plot <- renderGirafe({
 
 # C_2_Quality of Government Plot
 output$fhfgi_plot <- renderGirafe({
-  req(fhfgi_data())
+  df_fhfgi <- fhfgi_data()
 
-  df_fhfgi <- fhfgi_data() |>
+  if (is.null(df_fhfgi) || nrow(df_fhfgi) == 0) {
+    return(empty_girafe_chart("Functioning of Government"))
+  }
+
+  df_fhfgi <- df_fhfgi |>
     left_join(country_tibble, by = "code")
 
   nyears <- length(unique(df_fhfgi$year))
@@ -291,9 +361,13 @@ output$fhfgi_plot <- renderGirafe({
 
 # C_3_ODA percent of GNI Plot
 output$oda_gni_plot <- renderGirafe({
-  req(oda_gni_data())
+  df_oda_gni <- oda_gni_data()
   
-  df_oda_gni <- oda_gni_data() |>
+  if (is.null(df_oda_gni) || nrow(df_oda_gni) == 0) {
+    return(empty_girafe_chart("Net ODA received (% of GNI)"))
+  }
+  
+  df_oda_gni <- df_oda_gni |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_oda_gni$year))
@@ -307,9 +381,13 @@ output$oda_gni_plot <- renderGirafe({
 
 # C_4_Core Civil Society Index
 output$ccsi_plot <- renderGirafe({
-  req(ccsi_data())
+  df_ccsi <- ccsi_data()
   
-  df_ccsi <- ccsi_data() |>
+  if (is.null(df_ccsi) || nrow(df_ccsi) == 0) {
+    return(empty_girafe_chart("Civil Society Participation Index"))
+  }
+  
+  df_ccsi <- df_ccsi |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_ccsi$year))
@@ -323,9 +401,13 @@ output$ccsi_plot <- renderGirafe({
 
 # C_4_B-Ready Dispute Resolution
 output$bready_resolution_plot <- renderGirafe({
-  req(bready_resolution_data())
+  df_bready_resolution <- bready_resolution_data()
   
-  df_bready_resolution <- bready_resolution_data() |>
+  if (is.null(df_bready_resolution) || nrow(df_bready_resolution) == 0) {
+    return(empty_girafe_chart("B-READY: Dispute Resolution"))
+  }
+  
+  df_bready_resolution <- df_bready_resolution |>
     left_join(country_tibble, by = "code")
   
   nyears <- length(unique(df_bready_resolution$year))

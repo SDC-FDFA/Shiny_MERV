@@ -1,0 +1,46 @@
+# Example configuration for Shiny_MERV.
+# Copy this file to config.yml (which is gitignored) and fill in real values.
+#
+# The config package requires a top-level "default" section holding values.
+
+default:
+
+  merv:
+    db_path: "app/data/merv.db"
+    log_path: "app/data/update_log.txt"
+    raw_json_dir: "app/data/raw_json"
+    update_freq: "weekly"
+
+  # Existing API configs (if any used)
+  api:
+    base_url: "https://data360api.worldbank.org/data360/data"
+
+  # UN System Data Commons MCP server (used by the chat tab)
+  mcp:
+    url: "https://unsd-datacommons.gcp.un-icc.cloud/mcp"
+
+  # Chat event logging. When set to a directory path, every chat event
+  # (user/assistant turns, tool calls, MCP traffic, guard rejections) is
+  # appended to <dir>/chat_<YYYY-MM-DD>.log. Leave unset or false to disable
+  # file logging (events still go to the R console via message()).
+  # chat_log_dir: "logs"
+
+  # OpenAI-compatible LLM backend for the chat tab. All llm.* keys below are
+  # optional except base_url, model, and api_key, which must be non-empty.
+  # Local testing with Ollama: base_url "http://localhost:11434/v1",
+  # api_key can be any non-empty string, model a tool-capable model
+  # such as "qwen2.5" or "llama3.1". For an online provider, change
+  # base_url/model/api_key accordingly.
+  llm:
+    base_url: "http://localhost:11434/v1"
+    model: "qwen3.6:35b"
+    api_key: "ollama"
+    # temperature: 0                # sampling temperature (>= 0)
+    # max_tokens: 2048              # max response tokens
+    # timeout_s: 120                # LLM request timeout (seconds)
+    # max_tries: 2                  # LLM request retry count
+    # mcp_timeout_s: 45             # MCP request timeout (seconds)
+    # max_tool_calls: 12            # tool-call limit per question
+    # tool_deadline_s: 600          # tool-call deadline per question (seconds)
+    # max_consecutive_errors: 2      # consecutive tool errors before blocking
+    # api_args: {}                  # extra provider-specific request options

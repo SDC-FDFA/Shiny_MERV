@@ -21,4 +21,4 @@ get_owid_a_4_rol_data <- function(countries, years) {
 rol_label = c("Very Weak", "Weak", "Moderate", "Strong", "Very Strong")
 rol_min   = c(0,      0.2,         0.4,      0.6,      0.8)
 rol_max   = c(0.2,     0.4,         0.6,      0.8,      1)
-rol_color = c( "#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#519795")
+rol_color = c( "#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#0d8b96")

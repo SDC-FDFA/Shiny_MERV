@@ -94,6 +94,7 @@ country_tibble <- tibble(
 )
 
 # API Funs
+source("fun/data360.R")
 source("fun/A_1_Fragile_States_Index.R")
 source("fun/A_2_Political_Stability_Index.R")
 source("fun/A_2_Deliberative_Dem_Index.R")

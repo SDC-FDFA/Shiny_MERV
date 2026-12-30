@@ -1,194 +1,171 @@
+# ==============================================================================
+# panel_about.R — Indicators tab. Thin wrapper around the registry-driven
+# overview built by indicators_overview_ui() (below), refreshed server-side.
+# ==============================================================================
+
+ind_note_style <- "font-size: 0.75rem; color: #666;"
+
+# Status lines for one or more indicator ids, from the SQLite metadata table.
+ind_status_lines <- function(ids, meta) {
+  if (is.null(meta) || nrow(meta) == 0) return(NULL)
+  rows <- meta[match(ids, meta$indicator_id), , drop = FALSE]
+  rows <- rows[!is.na(rows$indicator_id), , drop = FALSE]
+  if (nrow(rows) == 0) return(NULL)
+
+  lapply(seq_len(nrow(rows)), function(i) {
+    yrs <- if (!is.na(rows$year_min[i]) && !is.na(rows$year_max[i])) {
+      sprintf("years available %d-%d", rows$year_min[i], rows$year_max[i])
+    } else {
+      "no data"
+    }
+    src <- if (is.na(rows$source[i])) "source unknown" else rows$source[i]
+    upd <- if (is.na(rows$last_updated_at[i])) "never updated" else rows$last_updated_at[i]
+    err <- identical(rows$last_status[i], "error")
+    txt <- sprintf("%s — %s · %s · last updated on %s · %s", rows$label[i], src, yrs, upd,
+                   if (err) "ERROR" else "ok")
+    tags$li(txt, style = if (err) "color: #823a53;" else ind_note_style)
+  })
+}
+
+# Expandable matrix: countries as rows, registry indicators as columns, each
+# cell showing the available year interval shaded red (few) -> green (many).
+# Totals per column (far right) and per row (bottom).
+ind_country_table <- function(cov, meta = NULL) {
+  if (is.null(cov) || nrow(cov) == 0) return(NULL)
+
+  ids <- indicator_registry_ids()
+  id2label <- if (!is.null(meta) && nrow(meta) > 0) {
+    setNames(meta$label, meta$indicator_id)
+  } else {
+    setNames(ids, ids)
+  }
+  labels <- unname(id2label[ids])
+  labels[is.na(labels)] <- ids[is.na(labels)]
+
+  code2name <- setNames(names(country_list), country_list)
+  country_names <- sort(unique(unname(code2name[cov$code])))
+  code_order <- unname(country_list[country_names])
+
+  # Cell lookup: "code<sep>indicator_id" -> row of cov
+  cell_key <- paste(cov$code, cov$indicator_id, sep = "\r")
+  cell_at <- function(code, ind) {
+    i <- match(paste(code, ind, sep = "\r"), cell_key)
+    if (is.na(i)) NULL else list(ymin = cov$year_min[i], ymax = cov$year_max[i],
+                                 n = cov$n_years[i])
+  }
+
+  max_n <- max(cov$n_years)
+  cell_style <- function(n) {
+    # hue 0 (red) for few distinct years, 120 (green) for many; light pastel
+    hue <- 120 * (n / max_n)
+    sprintf("background-color: hsl(%.0f, 65%%, 88%%); text-align: center; white-space: nowrap; padding: 2px 6px;", hue)
+  }
+
+  head_cells <- tagList(
+    tags$th("Country", style = "font-size: 0.65rem; font-weight: 700; padding: 4px 6px;"),
+    lapply(labels, function(lbl) tags$th(lbl, style = "font-size: 0.65rem; font-weight: 600; padding: 4px 6px;")),
+    tags$th("Total", style = "font-size: 0.65rem; font-weight: 700; text-align: center; padding: 4px 6px;")
+  )
+
+  body_rows <- lapply(seq_along(code_order), function(k) {
+    code <- code_order[k]
+    name <- country_names[k]
+    cells <- lapply(ids, function(ind) {
+      c <- cell_at(code, ind)
+      if (is.null(c)) return(tags$td("", style = "padding: 2px 6px;"))
+      txt <- if (c$ymin == c$ymax) as.character(c$ymin)
+             else paste0(c$ymin, " \u2013 ", c$ymax)
+      tags$td(txt, style = cell_style(c$n))
+    })
+    n_present <- sum(vapply(ids, function(ind) !is.null(cell_at(code, ind)), logical(1)))
+    tags$tr(
+      tags$td(name, style = "font-size: 0.65rem; font-weight: 600; padding: 2px 6px; white-space: nowrap;"),
+      cells,
+      tags$td(n_present, style = "font-size: 0.65rem; font-weight: 700; text-align: center; padding: 2px 6px;")
+    )
+  })
+
+  col_totals <- lapply(ids, function(ind) {
+    tags$td(length(unique(cov$code[cov$indicator_id == ind])),
+            style = "font-size: 0.65rem; font-weight: 700; text-align: center; padding: 2px 6px;")
+  })
+  foot_row <- tags$tr(
+    tags$td("Total", style = "font-size: 0.65rem; font-weight: 700; padding: 2px 6px;"),
+    col_totals,
+    tags$td(nrow(cov), style = "font-size: 0.65rem; font-weight: 700; text-align: center; padding: 2px 6px;")
+  )
+
+  tags$details(
+    tags$summary("Country coverage matrix \u2014 years available per indicator",
+                 style = "font-size: 0.8rem; cursor: pointer; margin: var(--spacing-lg) 0 0.5rem 0;"),
+    tags$div(
+      style = "overflow-x: auto;",
+      tags$table(
+        class = "table table-sm",
+        style = "font-size: 0.65rem; border-collapse: collapse;",
+        tags$thead(tags$tr(head_cells)),
+        tags$tbody(body_rows),
+        tags$tfoot(foot_row)
+      )
+    )
+  )
+}
+
+# Full Indicators-tab content: summary line + section headers + description
+# cards, each with per-indicator availability status lines.
+indicators_overview_ui <- function(meta = NULL, cov = NULL) {
+  if (is.null(meta)) meta <- tryCatch(read_metadata(), error = function(e) NULL)
+  if (is.null(cov)) cov <- tryCatch(read_country_coverage(indicator_registry_ids()),
+                                     error = function(e) NULL)
+
+  if (is.null(meta) || nrow(meta) == 0) {
+    return(tags$p("Database not populated yet. Run the update job.", style = ind_note_style))
+  }
+
+  last_ok <- meta$last_updated_at[!is.na(meta$last_updated_at)]
+  overall <- if (length(last_ok)) max(last_ok) else "never"
+  n_err <- sum(meta$last_status == "error", na.rm = TRUE)
+
+  summary_line <- tags$p(
+    sprintf("Data last updated: %s · %d indicator(s) · %d failed in the last update",
+            overall, nrow(meta), n_err),
+    style = ind_note_style
+  )
+
+  sections <- lapply(indicator_registry, function(section) {
+    cards <- lapply(section$cards, function(card) {
+      status <- ind_status_lines(card$ids, meta)
+      tagList(
+        div(
+          class = "plot-card",
+          div(class = "plot-card-header", card$title),
+          div(class = "plot-card-body",
+              lapply(card$paragraphs, function(para) {
+                tags$p(lapply(para, function(seg) {
+                  if (is.character(seg)) seg
+                  else tags$a(seg$label, href = seg$href, target = "_blank")
+                }))
+              }),
+              if (!is.null(status) && length(status) > 0)
+                tags$ul(status)
+          )
+        ),
+        hr()
+      )
+    })
+    tagList(
+      div(class = "section-header", section$section),
+      hr(),
+      cards
+    )
+  })
+
+  tagList(summary_line, sections, ind_country_table(cov, meta))
+}
+
 panel_about <- nav_panel(
   title = "Indicators",
   icon = icon("circle-info"),
-  # your documentation content here
-  div(class = "section-header", "A) Political System"),
-  hr(),
-  div(class = "plot-card-header", "1) International political context"),
-  tags$p(
-    "The ",
-    tags$a("Fragile States Index",
-           href = "https://fragilestatesindex.org/global-data/",
-           target = "_blank"),
-    " ranges from 0 (least fragile) to 120 (most fragile). Published by the The Fund for Peace."
-  ),
-  hr(),
-  div(class = "plot-card-header", "2) Domestic Political Stability"),
-  tags$p(
-    "The ",
-    tags$a("Political Stability Index",
-           href = "https://data360.worldbank.org/en/indicator/GOV_WGI_PV",
-           target = "_blank"),
-    " Governance score ranges from 0 (very low stability) to 100 (very high stability)."
-  ),
-  hr(),
-  # tags$p(
-  #   "The ",
-  #   tags$a("Electoral Democracy Index",
-  #          href = "https://ourworldindata.org/grapher/electoral-democracy-index",
-  #          target = "_blank"),
-  #   " ranges from 0 (least democratic) to 1 (most democratic). The same source also provides information on ",
-  #   tags$a("Regimes of the World",
-  #          href = "https://ourworldindata.org/regimes-of-the-world-data",
-  #          target = "_blank"),
-  #   ". Classifications as used by ",
-  #   tags$a("V-DEM",
-  #          href = "https://v-dem.net/",
-  #          target = "_blank"),
-  #   "."
-  # ),
-  # hr(),
-  div(class = "plot-card-header", "3) Civic and political rights, voice and media"),
-  tags$p(
-    "The ",
-    tags$a(
-      "Political Civil Liberties Index",
-      href = "https://ourworldindata.org/grapher/political-civil-liberties-index",
-      target = "_blank"
-    ),
-    " ranges from 0 (least liberties)
-                     to 1 (most liberties)."
-  ),
-  hr(),
-  div(class = "plot-card-header", "4) Rule of law, independence of justice, division of power"),
-  tags$p(
-    "The ",
-    tags$a(
-      "Rule of Law Index",
-      href = "https://ourworldindata.org/grapher/rule-of-law-index",
-      target = "_blank"
-    ),
-    " ranges from 0 (least rule-based)
-                     to 1 (most rule-based)."
-    
-  ),
-  hr(),
-  div(class = "section-header", "B) Development baselines"),
-  hr(),
-  div(class = "plot-card-header", "1) GDP Growth"),
-  tags$p(
-    "GDP growth as published by the ",
-    tags$a(
-      "World Bank",
-      href = "https://data360.worldbank.org/en/indicator/WB_WDI_NY_GDP_MKTP_KD_ZG",
-      target = "_blank"
-    ),
-    "."
-  ),
-  tags$p(
-    "Income calculated as GNI per capita (current US$) as published by the ",
-    tags$a(
-      "World Bank",
-      href = "https://data360.worldbank.org/en/indicator/WB_WDI_NY_GNP_PCAP_CD",
-      target = "_blank"
-    ),
-    "."
-  ),
-  hr(),
-  div(class = "plot-card-header", "2) Human capital, poverty and inequalities"),
-  tags$p(
-    "The ",
-    tags$a(
-      "Gender Inequality Index",
-      href = "https://ourworldindata.org/grapher/gender-inequality-index-from-the-human-development-report",
-      target = "_blank"
-    ),
-    " covers the dimensions of reproductive health, empowerment and economic status. It ranges from 0 (very low inequality) to 10 (very high inequality)."
-  ),
-  hr(),
-  div(class = "plot-card-header", "3) Climate & environment risks"),
-  tags$p(
-    "The ",
-    tags$a(
-      "INFORM Climate Change",
-      href = "https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Climate-Change",
-      target = "_blank"
-    ),
-    " is essentially a future projection of the ",
-    tags$a(
-      "INFORM Risk Index",
-      href = "https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Risk",
-      target = "_blank"
-    ),
-    ". It ranges from 0 (very low risk) to 10 (very high risk)."
-  ),
-  hr(),
-  div(class = "section-header", "C) Domestic partner context"),
-  hr(),
-  div(class = "plot-card-header", "1) Operational space"),
-  tags$p(
-    "The ",
-    tags$a(
-      "INFORM Risk Index",
-      href = "https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Risk",
-      target = "_blank"
-    ),
-    " is a global, open-source risk assessment for humanitarian crises and disasters. It ranges from 0 (very low risk) to 10 (very high risk)."
-  ),
-  hr(),
-  div(class = "plot-card-header", "2) Government effectiveness and control of corruption"),
-  tags$p(
-    "The ",
-    tags$a(
-      "Functioning of Government",
-      href = "https://freedomhouse.org/reports/freedom-world/freedom-world-research-methodology#:~:text=C.%20FUNCTIONING%20OF%20GOVERNMENT",
-      target = "_blank"
-    ),
-    " is one of three subcategories of Political Rights by Freedom House and ranges from 0 (worst) to 12 (best)."
-  ),
-  # tags$p(
-  #   "The ",
-  #   tags$a(
-  #     "Functioning Government Index",
-  #     href = "https://ourworldindata.org/grapher/functioning-government-index-eiu",
-  #     target = "_blank"
-  #   ),
-  #   " ranges from 0 (least effective) to 10 (most effective)."
-  # ),
-  tags$p(
-    "The ",
-    tags$a(
-      "Corruption Perceptions Index",
-      href = "https://ourworldindata.org/grapher/ti-corruption-perception-index",
-      target = "_blank"
-    ),
-    " ranges from 0 (most corrupt) to 100 (least corrupt)."
-  ),
-  hr(),
-  div(class = "plot-card-header", "3) ODA as percent of recipient GNI"),
-  tags$p(
-    "Net ODA received as % of GNI, as published by the ",
-    tags$a(
-      "World Bank",
-      href = "https://data.worldbank.org/indicator/DT.ODA.ODAT.GN.ZS",
-      target = "_blank"
-    ),
-    "."
-  ),
-  hr(),
-  div(class = "plot-card-header", "4) Non-state actors and private sector"),
-  tags$p(
-    "The ",
-    tags$a(
-      "Civil Society Participation Index",
-      href = "https://ourworldindata.org/grapher/civil-society-participation-index",
-      target = "_blank"
-    ),
-    " ranges from 0 (least active) to 1 (most active)."
-  ),
-  tags$p(
-    "The ",
-    tags$a(
-      "B-READY: Dispute Resolution",
-      href = "https://data.worldbank.org/indicator/IC.BRE.DR.OS",
-      target = "_blank"
-    ),
-    " measures efficiency and quality
-                     of the resolution of commercial disputes based on three dimensions
-                     (quality of regulations, public services and ease of resolving a commercial
-                     dispute. The overall score ranges from 0 (worst)
-                     to 100 (best). This is a new indicator and not yet available
-                     for all countries."
-  )
-  
+
+  uiOutput("indicators_overview")
 )

@@ -9,16 +9,7 @@ get_wb_b_1_gni_pc <- function(countries, years) {
   # years <- c(2018, 2020, 2022)
   # Build and execute the request
   
-  req_wb <- request(paste0(wb_base_url, wb_endpoint)) |>
-    req_url_query(
-      DATABASE_ID = "WB_WDI",
-      INDICATOR = "WB_WDI_NY_GNP_PCAP_CD",
-      REF_AREA = countries,
-      #   TIME_PERIOD = years,
-      .multi = "comma"
-    ) |>
-    req_error(is_error = \(resp) FALSE) |>
-    req_perform()
+  records <- data360_get_all("WB_WDI", "WB_WDI_NY_GNP_PCAP_CD", countries)
   
   # response_data <- req_wb |>
   #   resp_body_json()
@@ -29,10 +20,8 @@ get_wb_b_1_gni_pc <- function(countries, years) {
   # data_values
   
   
-  if (resp_status(req_wb) == 200) {
-    response_data <- req_wb |>
-      resp_body_json()
-    data_values <- response_data$value |>
+  if (!is.null(records)) {
+    data_values <- records |>
       bind_rows() |>
       filter(TIME_PERIOD %in% years) |>
       select(OBS_VALUE, REF_AREA, TIME_PERIOD) |>
@@ -54,4 +43,4 @@ get_wb_b_1_gni_pc <- function(countries, years) {
 gni_pc_label = c("Low Income", "Lower-Middle", "Upper-Middle", "High Income")
 gni_pc_min   = c(0,      1136,         4496,      13935)
 gni_pc_max   = c(1136,     4496,         13935,      20000)
-gni_pc_color = c("#823a53", "#ef7d00", "#60b3b1", "#519795")
+gni_pc_color = c("#823a53", "#ef7d00", "#60b3b1", "#0d8b96")

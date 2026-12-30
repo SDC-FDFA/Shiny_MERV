@@ -55,5 +55,5 @@ get_wb_judic_data <- function(countries, years) {
 judic_label = c("Very Weak", "Weak", "Moderate", "Strong", "Very Strong")
 judic_min   = c(0,      0.2,         0.4,      0.6,      0.8)
 judic_max   = c(0.2,     0.4,         0.6,      0.8,      1)
-judic_color = c( "#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#519795")
+judic_color = c( "#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#0d8b96")
 

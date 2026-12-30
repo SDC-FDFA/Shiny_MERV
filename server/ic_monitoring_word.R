@@ -6,63 +6,62 @@ output$download_report <- downloadHandler(
   contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   content = function(file) {
     
-    req(fsi_data())
-    df_fsi <- fsi_data() |>
-      left_join(country_tibble, by = "code")
+    # Helper: create an empty-state plot when data is missing
+    empty_word_plot <- function(title, tmpfile) {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = paste0("No data available for ", title),
+                 size = 3.5, family = "arial") +
+        coord_fixed(ratio = 1/3) +
+        theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(tmpfile, plot = p, width = 6, height = 1.8, dpi = 200)
+    }
+
     
-    req(stability_data())
-    df_stability <- stability_data() |>
-      left_join(country_tibble, by = "code")
+    has_fsi <- !is.null(fsi_data()) && nrow(fsi_data()) > 0
+    df_fsi <- if (has_fsi) fsi_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(civil_lib_data())
-    df_civil_lib <- civil_lib_data() |>
-      left_join(country_tibble, by = "code")
+    has_stability <- !is.null(stability_data()) && nrow(stability_data()) > 0
+    df_stability <- if (has_stability) stability_data() |> left_join(country_tibble, by = "code") else NULL
+    
+    has_civil_lib <- !is.null(civil_lib_data()) && nrow(civil_lib_data()) > 0
+    df_civil_lib <- if (has_civil_lib) civil_lib_data() |> left_join(country_tibble, by = "code") else NULL
     #civ <- civic_classification()
     
-    req(rol_data())
-    df_jud <- rol_data() |>
-      left_join(country_tibble, by = "code")
+    has_rol <- !is.null(rol_data()) && nrow(rol_data()) > 0
+    df_jud <- if (has_rol) rol_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(elect_data())
-    df_elect <- elect_data() |>
-      left_join(country_tibble, by = "code")
+    has_elect <- !is.null(elect_data()) && nrow(elect_data()) > 0
+    df_elect <- if (has_elect) elect_data() |> left_join(country_tibble, by = "code") else NULL
     
     # req(regime_data())
     # df_regime <- regime_data() |>
     #   left_join(country_tibble, by = "code")
     
-    req(gdp_growth_data())
-    df_gdp_growth <- gdp_growth_data() |>
-      left_join(country_tibble, by = "code")
+    has_gdp_growth <- !is.null(gdp_growth_data()) && nrow(gdp_growth_data()) > 0
+    df_gdp_growth <- if (has_gdp_growth) gdp_growth_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(gni_pc_data())
-    df_gni_pc <- gni_pc_data() |>
-      left_join(country_tibble, by = "code")
+    has_gni_pc <- !is.null(gni_pc_data()) && nrow(gni_pc_data()) > 0
+    df_gni_pc <- if (has_gni_pc) gni_pc_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(hdi_data())
-    df_hdi <- hdi_data() |>
-      left_join(country_tibble, by = "code")
+    has_hdi <- !is.null(hdi_data()) && nrow(hdi_data()) > 0
+    df_hdi <- if (has_hdi) hdi_data() |> left_join(country_tibble, by = "code") else NULL
     #hdi <- hdi_classification()
     
-    req(gii_data())
-    df_gii <- gii_data() |>
-      left_join(country_tibble, by = "code")
+    has_gii <- !is.null(gii_data()) && nrow(gii_data()) > 0
+    df_gii <- if (has_gii) gii_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(climate_change_data())
-    df_climate_change <- climate_change_data() |>
-      left_join(country_tibble, by = "code")
+    has_climate_change <- !is.null(climate_change_data()) && nrow(climate_change_data()) > 0
+    df_climate_change <- if (has_climate_change) climate_change_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(risk_index_data())
-    df_risk_index <- risk_index_data() |>
-      left_join(country_tibble, by = "code")
+    has_risk_index <- !is.null(risk_index_data()) && nrow(risk_index_data()) > 0
+    df_risk_index <- if (has_risk_index) risk_index_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(cpi_data())
-    df_cpi <- cpi_data() |>
-      left_join(country_tibble, by = "code")
+    has_cpi <- !is.null(cpi_data()) && nrow(cpi_data()) > 0
+    df_cpi <- if (has_cpi) cpi_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(fhfgi_data())
-    df_fhfgi <- fhfgi_data() |>
-      left_join(country_tibble, by = "code")
+    has_fhfgi <- !is.null(fhfgi_data()) && nrow(fhfgi_data()) > 0
+    df_fhfgi <- if (has_fhfgi) fhfgi_data() |> left_join(country_tibble, by = "code") else NULL
     
     # req(fgi_data())
     # df_fgi <- fgi_data() |>
@@ -76,17 +75,14 @@ output$download_report <- downloadHandler(
     # df_ctrl_corruption <- ctrl_corruption_data() |>
     #   left_join(country_tibble, by = "code")
     
-    req(oda_gni_data())
-    df_oda_gni <- oda_gni_data() |>
-      left_join(country_tibble, by = "code")
+    has_oda_gni <- !is.null(oda_gni_data()) && nrow(oda_gni_data()) > 0
+    df_oda_gni <- if (has_oda_gni) oda_gni_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(ccsi_data())
-    df_ccsi <- ccsi_data() |>
-      left_join(country_tibble, by = "code")
+    has_ccsi <- !is.null(ccsi_data()) && nrow(ccsi_data()) > 0
+    df_ccsi <- if (has_ccsi) ccsi_data() |> left_join(country_tibble, by = "code") else NULL
     
-    req(bready_resolution_data())
-    df_bready_resolution <- bready_resolution_data() |>
-      left_join(country_tibble, by = "code")
+    has_bready_resolution <- !is.null(bready_resolution_data()) && nrow(bready_resolution_data()) > 0
+    df_bready_resolution <- if (has_bready_resolution) bready_resolution_data() |> left_join(country_tibble, by = "code") else NULL
     
     code <- input$main_country
     df_title <- as.data.frame(code) |> 
@@ -175,21 +171,36 @@ output$download_report <- downloadHandler(
     # Create and save the fragile states plot
     temp_plot_fsi <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_fsi$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_fsi, plot = draw_plot(df_fsi, main_country, nyears, "Fragile States Index", "Fund for Peace"), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_fsi, width = 6, height = 1.8, style = "Compact")
+    if (has_fsi) {
+      nyears <- length(unique(df_fsi$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_fsi, plot = draw_plot(df_fsi, main_country, nyears, "Fragile States Index", "Fund for Peace"), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_fsi, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Fragile States Index", temp_plot_fsi)
+      doc <- doc |>
+        body_add_img(src = temp_plot_fsi, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_fsi_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_fsi_cat, plot = draw_plot_categories_noval(df_fsi, main_country, fsi_label, fsi_min, fsi_max, fsi_color), width = 6, height = 0.5, dpi = 200)
+    if (has_fsi) {
+      ggsave(temp_plot_fsi_cat, plot = draw_plot_categories_noval(df_fsi, main_country, fsi_label, fsi_min, fsi_max, fsi_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_fsi_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -227,21 +238,36 @@ output$download_report <- downloadHandler(
     # Create and save the political stability plot
     temp_plot_stability <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_stability$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_stability, plot = draw_plot(df_stability, main_country, nyears, "Political Stability index", wb_wgi), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_stability, width = 6, height = 1.8, style = "Compact")
+    if (has_stability) {
+      nyears <- length(unique(df_stability$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_stability, plot = draw_plot(df_stability, main_country, nyears, "Political Stability index", wb_wgi), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_stability, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Political Stability Index", temp_plot_stability)
+      doc <- doc |>
+        body_add_img(src = temp_plot_stability, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_stability_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_stability_cat, plot = draw_plot_categories_noval(df_stability, main_country, stability_label, stability_min, stability_max, stability_color), width = 6, height = 0.5, dpi = 200)
+    if (has_stability) {
+      ggsave(temp_plot_stability_cat, plot = draw_plot_categories_noval(df_stability, main_country, stability_label, stability_min, stability_max, stability_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_stability_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -279,25 +305,39 @@ output$download_report <- downloadHandler(
     # Create and save the civil liberties plot
     temp_plot_civil_lib <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_civil_lib$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_civil_lib, plot = draw_plot(df_civil_lib, main_country, nyears, "Political civil liberties index", v_dem), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_civil_lib, width = 6, height = 1.8, style = "Compact")
+    if (has_civil_lib) {
+      nyears <- length(unique(df_civil_lib$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_civil_lib, plot = draw_plot(df_civil_lib, main_country, nyears, "Political civil liberties index", v_dem), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_civil_lib, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Political Civil Liberties Index", temp_plot_civil_lib)
+      doc <- doc |>
+        body_add_img(src = temp_plot_civil_lib, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_civil_lib_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_civil_lib_cat, plot = draw_plot_categories_noval(df_civil_lib, main_country, civil_lib_label, civil_lib_min, civil_lib_max, civil_lib_color), width = 6, height = 0.5, dpi = 200)
+    if (has_civil_lib) {
+      ggsave(temp_plot_civil_lib_cat, plot = draw_plot_categories_noval(df_civil_lib, main_country, civil_lib_label, civil_lib_min, civil_lib_max, civil_lib_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_civil_lib_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
-      # body_add_par("", style = "Normal") |>
       body_add_img(src = temp_plot_civil_lib_cat, width = 6, height = 0.5, style = "Compact")
     
     
@@ -336,21 +376,36 @@ output$download_report <- downloadHandler(
     
     temp_plot_rol <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_jud$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_rol, plot = draw_plot(df_jud, main_country, nyears, "Rule of Law Index", v_dem), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_rol, width = 6, height = 1.8, style = "Compact")
+    if (has_rol) {
+      nyears <- length(unique(df_jud$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_rol, plot = draw_plot(df_jud, main_country, nyears, "Rule of Law Index", v_dem), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_rol, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Rule of Law Index", temp_plot_rol)
+      doc <- doc |>
+        body_add_img(src = temp_plot_rol, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_rol_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_rol_cat, plot = draw_plot_categories_noval(df_jud, main_country, rol_label, rol_min, rol_max, rol_color), width = 6, height = 0.5, dpi = 200)
+    if (has_rol) {
+      ggsave(temp_plot_rol_cat, plot = draw_plot_categories_noval(df_jud, main_country, rol_label, rol_min, rol_max, rol_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_rol_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -397,21 +452,36 @@ output$download_report <- downloadHandler(
     # Create and save the gdp growth plot
     temp_plot_gdp_growth <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_gdp_growth$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_gdp_growth, plot = draw_plot(df_gdp_growth, main_country, nyears, "GDP Growth (% change)", "World Development Indicators (WDI)"), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_gdp_growth, width = 6, height = 1.8, style = "Compact")
+    if (has_gdp_growth) {
+      nyears <- length(unique(df_gdp_growth$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_gdp_growth, plot = draw_plot(df_gdp_growth, main_country, nyears, "GDP Growth (% change)", "World Development Indicators (WDI)"), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_gdp_growth, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("GDP Growth", temp_plot_gdp_growth)
+      doc <- doc |>
+        body_add_img(src = temp_plot_gdp_growth, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_gni_pc_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_gni_pc_cat, plot = draw_plot_categories(df_gni_pc, main_country, gni_pc_label, gni_pc_min, gni_pc_max, gni_pc_color), width = 6, height = 0.5, dpi = 200)
+    if (has_gdp_growth) {
+      ggsave(temp_plot_gni_pc_cat, plot = draw_plot_categories(df_gni_pc, main_country, gni_pc_label, gni_pc_min, gni_pc_max, gni_pc_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_gni_pc_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -436,21 +506,36 @@ output$download_report <- downloadHandler(
     # Create and save the plot
     temp_plot_hdi <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_hdi$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_hdi, plot = draw_plot(df_hdi, main_country, nyears, "Human Development Index (HDI)", undp), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_hdi, width = 6, height = 1.8, style = "Compact")
+    if (has_hdi) {
+      nyears <- length(unique(df_hdi$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_hdi, plot = draw_plot(df_hdi, main_country, nyears, "Human Development Index (HDI)", undp), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_hdi, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Human Development Index (HDI)", temp_plot_hdi)
+      doc <- doc |>
+        body_add_img(src = temp_plot_hdi, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_hdi_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_hdi_cat, plot = draw_plot_categories_noval(df_hdi, main_country, hdi_label, hdi_min, hdi_max, hdi_color), width = 6, height = 0.5, dpi = 200)
+    if (has_hdi) {
+      ggsave(temp_plot_hdi_cat, plot = draw_plot_categories_noval(df_hdi, main_country, hdi_label, hdi_min, hdi_max, hdi_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_hdi_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -460,17 +545,36 @@ output$download_report <- downloadHandler(
     # Create and save the plot
     temp_plot_gii <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_gii$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_gii, plot = draw_plot(df_gii, main_country, nyears, "Gender Inequality Index", undp), width = 6, height = 1.8, dpi = 200)
+    if (has_gii) {
+      nyears <- length(unique(df_gii$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_gii, plot = draw_plot(df_gii, main_country, nyears, "Gender Inequality Index", undp), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_gii, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Gender Inequality Index", temp_plot_gii)
+      doc <- doc |>
+        body_add_img(src = temp_plot_gii, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_gii_pc_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_gii_pc_cat, plot = draw_plot_categories_noval(df_gii, main_country, gii_label, gii_min, gii_max, gii_color), width = 6, height = 0.5, dpi = 200)
+    if (has_gii) {
+      ggsave(temp_plot_gii_pc_cat, plot = draw_plot_categories_noval(df_gii, main_country, gii_label, gii_min, gii_max, gii_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_gii_pc_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -513,21 +617,36 @@ output$download_report <- downloadHandler(
     # Create and save the plot
     temp_plot_climate_change <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_climate_change$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_climate_change, plot = draw_plot(df_climate_change, main_country, nyears, "Climate Change Risk Index", "INFORM"), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_climate_change, width = 6, height = 1.8, style = "Compact")
+    if (has_climate_change) {
+      nyears <- length(unique(df_climate_change$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_climate_change, plot = draw_plot(df_climate_change, main_country, nyears, "Climate Change Risk Index", "INFORM"), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_climate_change, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Climate Change Risk Index", temp_plot_climate_change)
+      doc <- doc |>
+        body_add_img(src = temp_plot_climate_change, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_climate_change_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_climate_change_cat, plot = draw_plot_categories_noval(df_climate_change, main_country, climate_change_label, climate_change_min, climate_change_max, climate_change_color), width = 6, height = 0.5, dpi = 200)
+    if (has_climate_change) {
+      ggsave(temp_plot_climate_change_cat, plot = draw_plot_categories_noval(df_climate_change, main_country, climate_change_label, climate_change_min, climate_change_max, climate_change_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_climate_change_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -578,21 +697,36 @@ output$download_report <- downloadHandler(
     # Create and save the plot
     temp_plot_risk_index <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_risk_index$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_risk_index, plot = draw_plot(df_risk_index, main_country, nyears, "Risk Index", "INFORM"), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_risk_index, width = 6, height = 1.8, style = "Compact")
+    if (has_risk_index) {
+      nyears <- length(unique(df_risk_index$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_risk_index, plot = draw_plot(df_risk_index, main_country, nyears, "Risk Index", "INFORM"), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_risk_index, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Risk Index", temp_plot_risk_index)
+      doc <- doc |>
+        body_add_img(src = temp_plot_risk_index, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_risk_index_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_risk_index_cat, plot = draw_plot_categories_noval(df_risk_index, main_country, risk_index_label, risk_index_min, risk_index_max, risk_index_color), width = 6, height = 0.5, dpi = 200)
+    if (has_risk_index) {
+      ggsave(temp_plot_risk_index_cat, plot = draw_plot_categories_noval(df_risk_index, main_country, risk_index_label, risk_index_min, risk_index_max, risk_index_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_risk_index_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -635,21 +769,36 @@ output$download_report <- downloadHandler(
     # Create and save the plot
     temp_plot_fhfgi <- tempfile(fileext = ".png")
 
-    nyears <- length(unique(df_fhfgi$year))
-    main_country <- input$main_country
+    if (has_fhfgi) {
+      nyears <- length(unique(df_fhfgi$year))
+      main_country <- input$main_country
 
-    ggsave(temp_plot_fhfgi, plot = draw_plot(df_fhfgi, main_country, nyears, "Functioning of Government", "Freedom House"), width = 6, height = 1.8, dpi = 200)
+      ggsave(temp_plot_fhfgi, plot = draw_plot(df_fhfgi, main_country, nyears, "Functioning of Government", "Freedom House"), width = 6, height = 1.8, dpi = 200)
 
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_fhfgi, width = 6, height = 1.8, style = "Compact")
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_fhfgi, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Functioning of Government", temp_plot_fhfgi)
+      doc <- doc |>
+        body_add_img(src = temp_plot_fhfgi, width = 6, height = 1.8, style = "Compact")
+    }
 
     # Create and save the categories plot
     temp_plot_fhfgi_cat <- tempfile(fileext = ".png")
 
     main_country <- input$main_country
 
-    ggsave(temp_plot_fhfgi_cat, plot = draw_plot_categories_noval(df_fhfgi, main_country, fhfgi_label, fhfgi_min, fhfgi_max, fhfgi_color), width = 6, height = 0.5, dpi = 200)
+    if (has_fhfgi) {
+      ggsave(temp_plot_fhfgi_cat, plot = draw_plot_categories_noval(df_fhfgi, main_country, fhfgi_label, fhfgi_min, fhfgi_max, fhfgi_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_fhfgi_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
 
     # Add plot to document
     doc <- doc |>
@@ -710,21 +859,36 @@ output$download_report <- downloadHandler(
     # Create and save the plot
     temp_plot_cpi <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_cpi$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_cpi, plot = draw_plot(df_cpi, main_country, nyears, "Corruption Perceptions Index", "Transparency International"), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_cpi, width = 6, height = 1.8, style = "Compact")
+    if (has_cpi) {
+      nyears <- length(unique(df_cpi$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_cpi, plot = draw_plot(df_cpi, main_country, nyears, "Corruption Perceptions Index", "Transparency International"), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_cpi, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Corruption Perceptions Index", temp_plot_cpi)
+      doc <- doc |>
+        body_add_img(src = temp_plot_cpi, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_cpi_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_cpi_cat, plot = draw_plot_categories_noval(df_cpi, main_country, cpi_label, cpi_min, cpi_max, cpi_color), width = 6, height = 0.5, dpi = 200)
+    if (has_cpi) {
+      ggsave(temp_plot_cpi_cat, plot = draw_plot_categories_noval(df_cpi, main_country, cpi_label, cpi_min, cpi_max, cpi_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_cpi_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -764,21 +928,36 @@ output$download_report <- downloadHandler(
     # Create and save the plot
     temp_plot_oda_gni <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_oda_gni$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_oda_gni, plot = draw_plot(df_oda_gni, main_country, nyears, "Net ODA received (% of GNI)", "OECD"), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_oda_gni, width = 6, height = 1.8, style = "Compact")
+    if (has_oda_gni) {
+      nyears <- length(unique(df_oda_gni$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_oda_gni, plot = draw_plot(df_oda_gni, main_country, nyears, "Net ODA received (% of GNI)", "OECD"), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_oda_gni, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Net ODA received (% of GNI)", temp_plot_oda_gni)
+      doc <- doc |>
+        body_add_img(src = temp_plot_oda_gni, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_oda_gni_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_oda_gni_cat, plot = draw_plot_categories_noval(df_oda_gni, main_country, oda_gni_label, oda_gni_min, oda_gni_max, oda_gni_color), width = 6, height = 0.5, dpi = 200)
+    if (has_oda_gni) {
+      ggsave(temp_plot_oda_gni_cat, plot = draw_plot_categories_noval(df_oda_gni, main_country, oda_gni_label, oda_gni_min, oda_gni_max, oda_gni_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_oda_gni_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -805,21 +984,36 @@ output$download_report <- downloadHandler(
     # Create and save the CCSI plot
     temp_plot_ccsi <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_ccsi$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_ccsi, plot = draw_plot(df_ccsi, main_country, nyears, "Civil Society Participation Index", v_dem), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_ccsi, width = 6, height = 1.8, style = "Compact")
+    if (has_ccsi) {
+      nyears <- length(unique(df_ccsi$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_ccsi, plot = draw_plot(df_ccsi, main_country, nyears, "Civil Society Participation Index", v_dem), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_ccsi, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("Civil Society Participation Index", temp_plot_ccsi)
+      doc <- doc |>
+        body_add_img(src = temp_plot_ccsi, width = 6, height = 1.8, style = "Compact")
+    }
     
     # Create and save the categories plot
     temp_plot_ccsi_cat <- tempfile(fileext = ".png")
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_ccsi_cat, plot = draw_plot_categories_noval(df_ccsi, main_country, ccsi_label, ccsi_min, ccsi_max, ccsi_color), width = 6, height = 0.5, dpi = 200)
+    if (has_ccsi) {
+      ggsave(temp_plot_ccsi_cat, plot = draw_plot_categories_noval(df_ccsi, main_country, ccsi_label, ccsi_min, ccsi_max, ccsi_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_ccsi_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>
@@ -845,14 +1039,20 @@ output$download_report <- downloadHandler(
     # Create and save the B-READY plot
     temp_plot_bready <- tempfile(fileext = ".png")
     
-    nyears <- length(unique(df_bready_resolution$year))
-    main_country <- input$main_country
-    
-    ggsave(temp_plot_bready, plot = draw_plot(df_bready_resolution, main_country, nyears, "B-READY: Dispute Resolution", "B-READY"), width = 6, height = 1.8, dpi = 200)
-    
-    # Add plot to document
-    doc <- doc |>
-      body_add_img(src = temp_plot_bready, width = 6, height = 1.8, style = "Compact")
+    if (has_bready_resolution) {
+      nyears <- length(unique(df_bready_resolution$year))
+      main_country <- input$main_country
+      
+      ggsave(temp_plot_bready, plot = draw_plot(df_bready_resolution, main_country, nyears, "B-READY: Dispute Resolution", "B-READY"), width = 6, height = 1.8, dpi = 200)
+      
+      # Add plot to document
+      doc <- doc |>
+        body_add_img(src = temp_plot_bready, width = 6, height = 1.8, style = "Compact")
+    } else {
+      empty_word_plot("B-READY: Dispute Resolution", temp_plot_bready)
+      doc <- doc |>
+        body_add_img(src = temp_plot_bready, width = 6, height = 1.8, style = "Compact")
+    }
     
     
     # Create and save the categories plot
@@ -860,7 +1060,16 @@ output$download_report <- downloadHandler(
     
     main_country <- input$main_country
     
-    ggsave(temp_plot_bready_cat, plot = draw_plot_categories_noval(df_bready_resolution, main_country, bready_label, bready_min, bready_max, bready_color), width = 6, height = 0.5, dpi = 200)
+    if (has_bready_resolution) {
+      ggsave(temp_plot_bready_cat, plot = draw_plot_categories_noval(df_bready_resolution, main_country, bready_label, bready_min, bready_max, bready_color), width = 6, height = 0.5, dpi = 200)
+    } else {
+      p <- ggplot() +
+        annotate("text", x = 0.5, y = 0.5, label = "No category data available",
+                 size = 6, family = "arial") +
+        coord_fixed(ratio = 1/3) + theme_void() +
+        theme(plot.margin = margin(20, 20, 20, 20))
+      ggsave(temp_plot_bready_cat, plot = p, width = 6, height = 0.5, dpi = 200)
+    }
     
     # Add plot to document
     doc <- doc |>

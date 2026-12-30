@@ -17,4 +17,4 @@ get_fhfgi_c_2_data <- function(countries, years) {
 fhfgi_label = c("Dysfunctional", "Flawed", "Moderate", "Robust")
 fhfgi_min   = c(0,      3,         6,      9)
 fhfgi_max   = c(3,     6,        9,      12)
-fhfgi_color = c("#823a53", "#ef7d00", "#60b3b1", "#519795")
+fhfgi_color = c("#823a53", "#ef7d00", "#60b3b1", "#0d8b96")

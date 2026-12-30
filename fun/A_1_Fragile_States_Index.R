@@ -23,5 +23,5 @@ get_a_1_fs_index <- function(countries, years) {
 fsi_label = c("Sustainable", "Stable", "Warning", "Alert")
 fsi_min   = c(0,      30,         60,      90)
 fsi_max   = c(30,     60,         90,      120)
-fsi_color = c("#519795", "#60b3b1", "#ef7d00", "#823a53")
+fsi_color = c("#0d8b96", "#60b3b1", "#ef7d00", "#823a53")
 

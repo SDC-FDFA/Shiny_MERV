@@ -8,16 +8,7 @@ get_wb_c_4_ccsi <- function(countries, years) {
   # years <- c(2018, 2020, 2022)
   # Build and execute the request
   
-  req_wb <- request(paste0(wb_base_url, wb_endpoint)) |>
-    req_url_query(
-      DATABASE_ID = "VDEM_CORE",
-      INDICATOR = "VDEM_CORE_V2XCS_CCSI",
-      REF_AREA = countries,
-      #   TIME_PERIOD = years,
-      .multi = "comma"
-    ) |>
-    req_error(is_error = \(resp) FALSE) |>
-    req_perform()
+  records <- data360_get_all("VDEM_CORE", "VDEM_CORE_V2XCS_CCSI", countries)
   
   # response_data <- req_wb |>
   #   resp_body_json()
@@ -28,10 +19,8 @@ get_wb_c_4_ccsi <- function(countries, years) {
   # data_values
   
   
-  if (resp_status(req_wb) == 200) {
-    response_data <- req_wb |>
-      resp_body_json()
-    data_values <- response_data$value |>
+  if (!is.null(records)) {
+    data_values <- records |>
       bind_rows() |>
       filter(TIME_PERIOD %in% years) |>
       select(OBS_VALUE, REF_AREA, TIME_PERIOD) |>
@@ -53,4 +42,4 @@ get_wb_c_4_ccsi <- function(countries, years) {
 ccsi_label = c("Very Weak", "Weak", "Moderately Robust", "Robust", "Very Robust")
 ccsi_min   = c(0,      0.2,         0.4,      0.6,      0.8)
 ccsi_max   = c(0.2,     0.4,         0.6,      0.8,      1)
-ccsi_color = c("#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#519795")
+ccsi_color = c("#823a53", "#ef7d00", "#f2a758", "#60b3b1", "#0d8b96")

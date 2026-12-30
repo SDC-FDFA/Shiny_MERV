@@ -53,3 +53,12 @@ config.yml
 
 # Backups
 Backup/
+
+# Data (SQLite DB, logs, cached raw JSON not committed to repo)
+app/data/
+
+# Data (SQLite DB, logs, cached raw JSON not committed to repo)
+data/
+
+# Chat transcripts (generated per session, downloadable from the app)
+undata_chat_*.md

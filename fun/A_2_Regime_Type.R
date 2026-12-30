@@ -30,6 +30,6 @@ get_owid_regime_data <- function(countries, years) {
 regime_label = c("Closed Autocracies", "Electoral Autocracies", "Electoral Democracies", "Liberal Democracies")
 regime_min   = c(0,      1,         2,      3)
 regime_max   = c(0.99,     1.99,         2.99,      3.99)
-regime_color = c("#823a53", "#ef7d00", "#60b3b1", "#519795")
+regime_color = c("#823a53", "#ef7d00", "#60b3b1", "#0d8b96")
 
 
