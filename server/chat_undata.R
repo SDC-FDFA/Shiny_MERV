@@ -1,3 +1,10 @@
+# ==============================================================================
+# server/chat_undata.R — Data Commons chat tab server logic.
+#
+# undata_system_prompt and undata_chat_client() are defined once at startup;
+# chat_undata_server() is called once per session from app.R's server().
+# ==============================================================================
+
 undata_system_prompt <- paste(
   "You are a statistical research assistant for the UN System Data Commons.",
   "You help users find and retrieve official statistics via MCP tools.",
@@ -117,45 +124,48 @@ undata_chat_client <- function() {
   list(chat = chat, guard = guard)
 }
 
-undata_client <- NULL
-if (isTRUE(chat_config_status()$ok)) {
-  undata_client <- undata_chat_client()
-  undata_chat <- shinychat::chat_server(
-    "undata_chat",
-    undata_client$chat,
-    history = FALSE
+# Session-scoped chat wiring; called once per session from app.R's server().
+chat_undata_server <- function(input, output, session) {
+  undata_client <- NULL
+  if (isTRUE(chat_config_status()$ok)) {
+    undata_client <- undata_chat_client()
+    undata_chat <- shinychat::chat_server(
+      "undata_chat",
+      undata_client$chat,
+      history = FALSE
+    )
+  }
+
+  observeEvent(input$undata_chat_reset, {
+    if (is.null(undata_client)) return()
+    if (identical(undata_chat$status(), "streaming")) {
+      showNotification("Wait for the current response to finish or cancel it first.",
+                       type = "warning")
+      return()
+    }
+    undata_chat$clear()
+    undata_client$guard$reset()
+    chat_log_event("chat_reset")
+    showNotification("Conversation cleared.", type = "message")
+  })
+
+  output$undata_chat_download <- downloadHandler(
+    filename = function() {
+      paste0("undata_chat_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".md")
+    },
+    content = function(file) {
+      if (is.null(undata_client)) {
+        writeLines("No chat client available.", file)
+        return(invisible())
+      }
+      tryCatch({
+        md <- chat_conversation_to_markdown(undata_client$chat$get_turns())
+        writeLines(md, file, useBytes = TRUE)
+        chat_log_event("chat_download", chars = nchar(md))
+      }, error = function(e) {
+        chat_log_event("chat_download_error", error = conditionMessage(e))
+        stop(e)
+      })
+    }
   )
 }
-
-observeEvent(input$undata_chat_reset, {
-  if (is.null(undata_client)) return()
-  if (identical(undata_chat$status(), "streaming")) {
-    showNotification("Wait for the current response to finish or cancel it first.",
-                     type = "warning")
-    return()
-  }
-  undata_chat$clear()
-  undata_client$guard$reset()
-  chat_log_event("chat_reset")
-  showNotification("Conversation cleared.", type = "message")
-})
-
-output$undata_chat_download <- downloadHandler(
-  filename = function() {
-    paste0("undata_chat_", format(Sys.time(), "%Y%m%d_%H%M%S"), ".md")
-  },
-  content = function(file) {
-    if (is.null(undata_client)) {
-      writeLines("No chat client available.", file)
-      return(invisible())
-    }
-    tryCatch({
-      md <- chat_conversation_to_markdown(undata_client$chat$get_turns())
-      writeLines(md, file, useBytes = TRUE)
-      chat_log_event("chat_download", chars = nchar(md))
-    }, error = function(e) {
-      chat_log_event("chat_download_error", error = conditionMessage(e))
-      stop(e)
-    })
-  }
-)

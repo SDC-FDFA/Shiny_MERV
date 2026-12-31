@@ -1,3 +1,26 @@
+# server/ic_monitoring_word.R — server function for the IC-template panel's
+# Word download. Called once per session from app.R's server(); `data` is the
+# named list of reactiveVals returned by fetching_server().
+ic_monitoring_word_server <- function(data, input, output) {
+  # Per-session reactiveVals, brought into local scope so the download handler
+  # below can reference them by name.
+  fsi_data <- data$fsi_data
+  stability_data <- data$stability_data
+  elect_data <- data$elect_data
+  civil_lib_data <- data$civil_lib_data
+  rol_data <- data$rol_data
+  gdp_growth_data <- data$gdp_growth_data
+  gni_pc_data <- data$gni_pc_data
+  hdi_data <- data$hdi_data
+  gii_data <- data$gii_data
+  climate_change_data <- data$climate_change_data
+  risk_index_data <- data$risk_index_data
+  cpi_data <- data$cpi_data
+  fhfgi_data <- data$fhfgi_data
+  oda_gni_data <- data$oda_gni_data
+  ccsi_data <- data$ccsi_data
+  bready_resolution_data <- data$bready_resolution_data
+
 # Download handler for Word document
 output$download_report <- downloadHandler(
   filename = function() {
@@ -1138,3 +1161,4 @@ output$download_report <- downloadHandler(
     # unlink(temp_plot_hdi)
   }
 )
+}

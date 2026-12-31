@@ -4,7 +4,9 @@
 # per-indicator status blocks).
 # ==============================================================================
 
-output$indicators_overview <- renderUI({
-  invalidateLater(60 * 1000)
-  indicators_overview_ui()
-})
+indicators_overview_server <- function(input, output, session) {
+  output$indicators_overview <- renderUI({
+    invalidateLater(60 * 1000)
+    indicators_overview_ui()
+  })
+}

@@ -1,3 +1,26 @@
+# server/ic_monitoring_plots.R — server functions for the IC-template panel's
+# charts. Called once per session from app.R's server(); `data` is the named
+# list of reactiveVals returned by fetching_server().
+ic_monitoring_plots_server <- function(data, input, output) {
+  # Per-session reactiveVals, brought into local scope so the render blocks
+  # below can reference them by name.
+  fetched_ic <- data$fetched_ic
+  fsi_data <- data$fsi_data
+  stability_data <- data$stability_data
+  elect_data <- data$elect_data
+  civil_lib_data <- data$civil_lib_data
+  rol_data <- data$rol_data
+  gdp_growth_data <- data$gdp_growth_data
+  hdi_data <- data$hdi_data
+  gii_data <- data$gii_data
+  climate_change_data <- data$climate_change_data
+  risk_index_data <- data$risk_index_data
+  cpi_data <- data$cpi_data
+  fhfgi_data <- data$fhfgi_data
+  oda_gni_data <- data$oda_gni_data
+  ccsi_data <- data$ccsi_data
+  bready_resolution_data <- data$bready_resolution_data
+
 get_country_name <- reactive({
   names(country_list)[country_list == input$main_country]
 })
@@ -416,5 +439,6 @@ output$bready_resolution_plot <- renderGirafe({
   # country <- get_country_name()
   
   draw_plot_girafe(df_bready_resolution, main_country, nyears, "B-READY: Dispute Resolution", "B-READY")
-  
+ 
 })
+}

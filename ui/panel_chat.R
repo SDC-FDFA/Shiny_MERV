@@ -24,12 +24,12 @@ chat_panel_body <- if (isTRUE(chat_panel_status$ok)) {
         icon = icon("trash"),
         class = "btn-sm btn-outline-secondary"
       ),
-      downloadButton(
-        "undata_chat_download",
-        "Download conversation",
-        icon = icon("download"),
-        class = "btn-sm btn-outline-secondary"
-      )
+      # downloadButton(
+      #   "undata_chat_download",
+      #   "Download conversation",
+      #   icon = icon("download"),
+      #   class = "btn-sm btn-outline-secondary"
+      # )
     ),
     shinychat::chat_ui(
       "undata_chat",

@@ -1,6 +1,5 @@
 
 draw_plot_categories <- function(x, main_c, cat_labels, cat_min, cat_max, cat_color) {
-  library(ggfittext)
   
   indicator_value <- x |> 
       filter(year == max(year)) |> 
@@ -68,7 +67,6 @@ draw_plot_categories <- function(x, main_c, cat_labels, cat_min, cat_max, cat_co
 
 # Version without a value label
 draw_plot_categories_noval <- function(x, main_c, cat_labels, cat_min, cat_max, cat_color) {
-  library(ggfittext)
   
   indicator_value <- x |> 
     filter(year == max(year)) |> 

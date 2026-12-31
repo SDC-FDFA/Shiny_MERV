@@ -178,9 +178,6 @@ panel_ic_monitoring <- nav_panel(
 
   hr(),
 
-  downloadButton(
-    "download_report",
-    "2. Download the IC Context Monitoring Word template",
-    class = "w-100 mt-2"
-  )
+  downloadButton("download_report", "2. Download the IC Context Monitoring Word template",
+                 icon = icon("download"), class = "btn-primary w-100 mt-2")
 ))

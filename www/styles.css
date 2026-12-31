@@ -207,7 +207,7 @@ hr {
 /* Action button (.btn-default from Shiny actionButton) */
 .sidebar a.btn,
 .sidebar button.btn,
-.shiny-downloadLink {
+.shiny-download-link {
   background-color: var(--color-secondary-500) !important;
   border-color: var(--color-secondary-500) !important;
   color: #ffffff !important;
@@ -218,7 +218,7 @@ hr {
 
 .sidebar a.btn:hover,
 .sidebar button.btn:hover,
-.shiny-downloadLink:hover {
+.shiny-download-link:hover {
   background-color: var(--color-secondary-600) !important;
   border-color: var(--color-secondary-600) !important;
   color: #ffffff !important;
@@ -239,7 +239,7 @@ hr {
 }
 
 /* Ensure download button is treated as a button not a link */
-.shiny-downloadLink {
+.shiny-download-link {
   text-decoration: none !important;
   display: inline-block !important;
   padding: 0.375rem 0.75rem !important;

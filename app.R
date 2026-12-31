@@ -1,5 +1,11 @@
 library(shiny)
-library(tidyverse)
+# Only the tidyverse packages the app actually uses (instead of the full
+# tidyverse, which loads ~10 more packages at every startup):
+library(ggplot2)
+library(dplyr)
+library(stringr)
+library(tibble)
+library(ggfittext)
 library(httr2)
 library(ggrepel)
 library(officer)
@@ -8,7 +14,6 @@ library(config)
 library(ggiraph)
 library(bslib)
 library(shinycssloaders)
-library(RColorBrewer)
 library(DBI)
 library(RSQLite)
 
@@ -30,6 +35,16 @@ source("ui/panel_ic_monitoring.R")
 source("ui/panel_regional.R")
 source("ui/panel_about.R")
 source("ui/panel_chat.R")
+
+# Server-side logic: each server/*.R file defines a function that is parsed
+# once at startup and called once per session from server() below.
+source("server/fetching.R")
+source("server/fetching_regional.R")
+source("server/indicators_overview.R")
+source("server/ic_monitoring_plots.R")
+source("server/regional_plots.R")
+source("server/ic_monitoring_word.R")
+source("server/chat_undata.R")
 
 # Build custom CSS inline to inject after bslib theme rules
 custom_css <- readLines("www/styles.css", warn = FALSE) |> paste(collapse = "\n")
@@ -60,13 +75,16 @@ ui <- page_navbar(
 )
 
 server <- function(input, output, session) {
-  source("server/fetching.R",      local = TRUE)
-  source("server/fetching_regional.R",      local = TRUE)
-  source("server/indicators_overview.R",      local = TRUE)
-  source("server/ic_monitoring_plots.R",      local = TRUE)
-  source("server/regional_plots.R",      local = TRUE)
-  source("server/ic_monitoring_word.R",      local = TRUE)
-  source("server/chat_undata.R", local = TRUE)
+  # fetching_server() / fetching_regional_server() create this session's
+  # reactiveVals and return them as named lists for the plot/report functions.
+  ic_data <- fetching_server(input, output, session)
+  reg_data <- fetching_regional_server(input, output, session)
+
+  indicators_overview_server(input, output, session)
+  ic_monitoring_plots_server(ic_data, input, output)
+  regional_plots_server(reg_data, input, output)
+  ic_monitoring_word_server(ic_data, input, output)
+  chat_undata_server(input, output, session)
 }
 
 shinyApp(ui = ui, server = server)

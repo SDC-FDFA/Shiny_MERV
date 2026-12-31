@@ -1,18 +1,19 @@
 
 
-## A_1_Fragile States Index Index (temporary solution lacking an API)
+## A_1 Fragile States Index (Fund for Peace)
+# FFP publishes no API — the index appears once a year as a spreadsheet.
+# We keep a committed copy at rawdata/FSI.csv (read relative to the project
+# root, like the rest of the codebase) and refresh it by commit when FFP
+# publishes a new edition.
 get_a_1_fs_index <- function(countries, years) {
-  data_values <- read.delim(
-    "https://raw.githubusercontent.com/SDC-FDFA/Shiny_MERV/refs/heads/main/rawdata/FSI.csv", 
-    sep = ";") |> 
-    filter(year %in% years) |> 
-    filter(code %in% countries) |> 
+  data_values <- read.delim("rawdata/FSI.csv", sep = ";") |>
+    filter(year %in% years) |>
+    filter(code %in% countries) |>
     mutate(
       value = as.numeric(value),
       year = as.numeric(year)
     )
   return(data_values)
-  
 }
 
 

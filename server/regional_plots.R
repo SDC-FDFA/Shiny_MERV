@@ -1,4 +1,27 @@
 
+# server/regional_plots.R — server functions for the Regional panel's charts.
+# Called once per session from app.R's server(); `data` is the named list of
+# reactiveVals returned by fetching_regional_server().
+regional_plots_server <- function(data, input, output) {
+  # Per-session reactiveVals, brought into local scope so the render blocks
+  # below can reference them by name.
+  fetched_reg <- data$fetched_reg
+  fsi_data_reg <- data$fsi_data_reg
+  stability_data_reg <- data$stability_data_reg
+  elect_data_reg <- data$elect_data_reg
+  civil_lib_data_reg <- data$civil_lib_data_reg
+  rol_data_reg <- data$rol_data_reg
+  gdp_growth_data_reg <- data$gdp_growth_data_reg
+  hdi_data_reg <- data$hdi_data_reg
+  gii_data_reg <- data$gii_data_reg
+  climate_change_data_reg <- data$climate_change_data_reg
+  risk_index_data_reg <- data$risk_index_data_reg
+  cpi_data_reg <- data$cpi_data_reg
+  fhfgi_data_reg <- data$fhfgi_data_reg
+  oda_gni_data_reg <- data$oda_gni_data_reg
+  ccsi_data_reg <- data$ccsi_data_reg
+  bready_resolution_data_reg <- data$bready_resolution_data_reg
+
 # Helper: create an "empty state" chart when data is NULL/missing.
 # Before any fetch, show a blank plot; after a fetch, show the
 # "No data available" message so users know data was fetched but missing.
@@ -381,5 +404,6 @@ output$bready_resolution_plot_reg <- renderGirafe({
   # country <- get_country_name()
   
   draw_plot_girafe_reg(df_bready_resolution, nyears, "B-READY: Dispute Resolution", "B-READY")
-  
+ 
 })
+}

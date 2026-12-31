@@ -48,7 +48,7 @@ lock_dir <- "app/data/update.lock"
 # id:     key used in the database and in the app
 # fetch:  function(codes, years) returning a data.frame with code, year, value
 indicator_specs <- list(
-  list(id = "fsi", label = "Fragile States Index", source = "Fund for Peace (GitHub copy of rawdata/FSI.csv)",
+  list(id = "fsi", label = "Fragile States Index", source = "Fund for Peace (committed file rawdata/FSI.csv)",
        fetch = function(codes, years) get_a_1_fs_index(codes, years)),
   list(id = "political_stability", label = "Political Stability Index", source = "World Bank WGI (Data360 WB_WGI / GOV_WGI_PV)",
        fetch = function(codes, years) get_wb_stability_data(codes, years)),
@@ -72,7 +72,7 @@ indicator_specs <- list(
        fetch = function(codes, years) get_wb_c_1_risk_index(codes, years)),
   list(id = "cpi", label = "Corruption Perceptions Index", source = "Transparency International via OWID (ti-corruption-perception-index)",
        fetch = function(codes, years) get_c_2_cpi(codes, years)),
-  list(id = "fog_freedom_house", label = "Functioning of Government (Freedom House)", source = "Freedom House via QoG (GitHub copy of rawdata/qog_std_ts_jan26.csv)",
+  list(id = "fog_freedom_house", label = "Functioning of Government (Freedom House)", source = "Freedom House via World Bank Data360 (FH_FIW / FH_FIW_C)",
        fetch = function(codes, years) get_fhfgi_c_2_data(codes, years)),
   list(id = "oda_gni", label = "ODA / GNI", source = "World Bank WDI (Data360 WB_WDI / WB_WDI_DT_ODA_ODAT_GN_ZS)",
        fetch = function(codes, years) get_wb_c_3_oda_gni(codes, years)),
